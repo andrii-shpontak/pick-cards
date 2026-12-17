@@ -1,5 +1,5 @@
 import type { BarcodeFormat } from '../model/types';
-import { checksumStatus, isLinear, toBcid } from './formats';
+import { checksumStatus, isLinear, isSquare, toBcid } from './formats';
 
 export interface RenderedBarcode {
   svg: string;
@@ -35,7 +35,8 @@ async function draw(value: string, format: BarcodeFormat): Promise<RenderedBarco
   const drawn = encodeSvg(bcid, {
     text: value,
     scale: 2,
-    height: 22,
+    // An explicit height overrides the square modules of QR, Aztec and Data Matrix.
+    ...(isSquare(format) ? {} : { height: 22 }),
     padding: isLinear(format) ? LINEAR_PADDING : MATRIX_PADDING,
     includetext: false,
     barcolor: '000000',
