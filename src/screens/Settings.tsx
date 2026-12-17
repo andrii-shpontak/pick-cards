@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { exportToFile } from '../backup/exportFile';
 import { parseBackup, planImport, type Backup, type BackupErrorKind } from '../backup/format';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -11,6 +11,11 @@ import type { ThemeSetting } from '../model/types';
 import { fillTemplate } from '../lib/template';
 import { navigate } from '../router';
 import { importBackup, updateSettings, useAppState, useSettings } from '../state/store';
+import { AboutSection } from './AboutSection';
+import { AppSection } from './AppSection';
+import { DeleteAllSection } from './DeleteAllSection';
+import { Section } from './SettingsSection';
+import { StorageSection } from './StorageSection';
 import styles from './Settings.module.css';
 
 const THEME_OPTIONS: { value: ThemeSetting; label: string }[] = [
@@ -18,17 +23,6 @@ const THEME_OPTIONS: { value: ThemeSetting; label: string }[] = [
   { value: 'light', label: uk.settings.themeLight },
   { value: 'dark', label: uk.settings.themeDark },
 ];
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section className={styles.section} aria-labelledby={id}>
-      <h2 id={id} className={styles.sectionTitle}>
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 function ThemeSection() {
   const { theme } = useSettings();
@@ -188,6 +182,10 @@ export function Settings() {
       </header>
       <ThemeSection />
       <BackupSection />
+      <StorageSection />
+      <AppSection />
+      <AboutSection />
+      <DeleteAllSection />
     </main>
   );
 }

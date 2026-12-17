@@ -1,0 +1,198 @@
+.intro {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+}
+
+.viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.track {
+  display: flex;
+  height: 100%;
+  transition: transform 220ms ease;
+}
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 30px 24px 12px;
+  overflow-y: auto;
+}
+
+.illus {
+  display: grid;
+  place-items: center;
+  height: clamp(120px, 26dvh, 220px);
+  margin-bottom: 24px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 30% 30%, #ffb38f, var(--accent));
+}
+
+.illus svg {
+  max-width: 80%;
+  max-height: 80%;
+}
+
+.title {
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.text {
+  margin-bottom: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.perks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0 8px;
+  list-style: none;
+}
+
+.perk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  font-size: 12px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.perkIcon {
+  color: var(--accent-text);
+}
+
+.more {
+  margin-bottom: 8px;
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.installBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 12px;
+  padding: 14px;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.iosStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent-text);
+}
+
+.warning {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.result {
+  margin-top: 10px;
+  font-weight: 600;
+}
+
+.footer {
+  padding: 8px 24px 20px;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.dot,
+.dotOn {
+  height: 7px;
+  border-radius: 9px;
+  transition:
+    width 200ms ease,
+    background-color 200ms ease;
+}
+
+.dot {
+  width: 7px;
+  background: var(--line);
+}
+
+.dotOn {
+  width: 22px;
+  background: var(--accent);
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.primary,
+.secondary,
+.skip {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.primary {
+  flex: 1;
+  background: var(--accent);
+  color: #16161a;
+}
+
+.skip {
+  flex: 0 0 38%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.secondary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .dot,
+  .dotOn {
+    transition: none;
+  }
+}

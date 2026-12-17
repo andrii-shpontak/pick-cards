@@ -6,6 +6,7 @@ import { showToast } from '../components/toastStore';
 import { uk } from '../i18n/uk';
 import { groupNumber } from '../lib/number';
 import { navigate } from '../router';
+import { introHref } from './introNext';
 import { decodeShare } from '../share/link';
 import { addCard, useCards, useSettings } from '../state/store';
 import styles from './ImportCard.module.css';
@@ -119,7 +120,7 @@ export function ImportCard({ param }: { param: string }) {
       </div>
 
       {settings.onboardingDone ? null : (
-        <a className={styles.intro} href="#/intro">
+        <a className={styles.intro} href={introHref(`#/import?c=${param}`)}>
           {uk.importCard.firstTime}
         </a>
       )}

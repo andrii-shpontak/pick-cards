@@ -129,3 +129,27 @@ export const GripIcon = (p: IconProps) => (
     <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth="3" />
   </Svg>
 );
+
+export const NoStoreIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0M3 3l18 18" />
+  </Svg>
+);
+
+export const OfflineIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18" />
+  </Svg>
+);
+
+export const FeatherIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M20 4C10 4 5 9 5 16v4M5 16c6 0 12-4 15-12M5 20l6-6" />
+  </Svg>
+);
+
+export const ShareIosIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 15V3M8 7l4-4 4 4M7 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
+  </Svg>
+);

@@ -3,13 +3,14 @@ import { CardForm } from './screens/CardForm';
 import { CardView } from './screens/CardView';
 import { Home } from './screens/Home';
 import { ImportCard } from './screens/ImportCard';
+import { Intro } from './screens/Intro';
 import { Settings } from './screens/Settings';
 import { navigate, useRoute } from './router';
 import { ToastHost } from './components/ToastHost';
 import { UpdateToast } from './components/UpdateToast';
 import { uk } from './i18n/uk';
 import { setTheme } from './lib/theme';
-import { useAppState, useCard } from './state/store';
+import { useAppState, useCard, useSettings } from './state/store';
 
 const Scanner = lazy(() => import('./screens/Scanner').then((m) => ({ default: m.Scanner })));
 
@@ -22,9 +23,16 @@ function EditCard({ id }: { id: string }) {
   return card ? <CardForm key={card.id} initial={card} /> : null;
 }
 
+function HomeGate() {
+  const { onboardingDone } = useSettings();
+  return onboardingDone ? <Home /> : <Intro />;
+}
+
 function Routes() {
   const { segments, query } = useRoute();
   switch (segments[0]) {
+    case 'intro':
+      return <Intro />;
     case 'settings':
       return <Settings />;
     case 'scan':
@@ -39,11 +47,11 @@ function Routes() {
       return <CardForm />;
     case 'card': {
       const id = segments[1];
-      if (!id) return <Home />;
+      if (!id) return <HomeGate />;
       return segments[2] === 'edit' ? <EditCard id={id} /> : <CardView id={id} />;
     }
     default:
-      return <Home />;
+      return <HomeGate />;
   }
 }
 

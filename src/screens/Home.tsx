@@ -11,6 +11,7 @@ import {
   StarOutlineIcon,
 } from '../components/icons';
 import { uk } from '../i18n/uk';
+import { currentInstallPlatform } from '../lib/platform';
 import { navigate } from '../router';
 import { filterCards, lastDigits, splitFavorites } from '../state/selectors';
 import { toggleFavorite, useCards, useSettings } from '../state/store';
@@ -41,6 +42,31 @@ function BackupBanner() {
         label={uk.backup.bannerClose}
         onClick={() => {
           reminderDismissed = true;
+          setDismissed(true);
+        }}
+      >
+        <CloseIcon size={20} />
+      </IconButton>
+    </div>
+  );
+}
+
+let iosHintDismissed = false;
+
+function IosInstallBanner() {
+  const [platform] = useState(currentInstallPlatform);
+  const [dismissed, setDismissed] = useState(iosHintDismissed);
+  if (dismissed || platform !== 'ios') return null;
+  return (
+    <div className={styles.banner} role="status">
+      <span className={styles.bannerText}>{uk.iosBanner.text}</span>
+      <a className={styles.bannerAction} href="#/intro?slide=3">
+        {uk.iosBanner.action}
+      </a>
+      <IconButton
+        label={uk.iosBanner.close}
+        onClick={() => {
+          iosHintDismissed = true;
           setDismissed(true);
         }}
       >
@@ -213,6 +239,7 @@ export function Home() {
         )}
       </header>
 
+      {!reordering && !searching && <IosInstallBanner />}
       {!empty && !reordering && !searching && <BackupBanner />}
 
       {empty ? (
