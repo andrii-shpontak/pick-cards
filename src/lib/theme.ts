@@ -13,9 +13,11 @@ function apply(): void {
   const media = window.matchMedia('(prefers-color-scheme: dark)');
   const resolved = resolve(current, media.matches);
   document.documentElement.dataset.theme = resolved;
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', THEME_COLORS[resolved]);
+  // The in-app theme can differ from the OS one, so the media-bound tags must stop deciding.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute('content', THEME_COLORS[resolved]);
+    meta.removeAttribute('media');
+  });
 }
 
 export function setTheme(setting: ThemeSetting): void {

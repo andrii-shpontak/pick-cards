@@ -40,7 +40,9 @@ export function LockScreen() {
   return (
     <main className={styles.lock}>
       <div className={styles.logo}>
-        П<b>і</b>к
+        {uk.app.wordmark[0]}
+        <b>{uk.app.wordmark[1]}</b>
+        {uk.app.wordmark[2]}
       </div>
       <h1 className={styles.title}>{uk.pin.enter}</h1>
       <PinPad
