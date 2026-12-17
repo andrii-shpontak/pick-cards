@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { CardForm } from './screens/CardForm';
+import { CardView } from './screens/CardView';
 import { Home } from './screens/Home';
 import { Settings } from './screens/Settings';
 import { useRoute } from './router';
@@ -13,6 +15,12 @@ function Routes() {
   switch (segments[0]) {
     case 'settings':
       return <Settings />;
+    case 'add':
+      return <CardForm />;
+    case 'card': {
+      const id = segments[1];
+      return id ? <CardView id={id} /> : <Home />;
+    }
     default:
       return <Home />;
   }

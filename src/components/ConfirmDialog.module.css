@@ -1,0 +1,62 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+  animation: fadeIn 150ms ease;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 360px;
+  padding: 20px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.title {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.text {
+  margin-bottom: 20px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cancel,
+.confirm {
+  flex: 1;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.cancel {
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.confirm {
+  background: var(--accent);
+  color: #16161a;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}

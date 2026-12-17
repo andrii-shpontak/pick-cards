@@ -1,0 +1,27 @@
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: -8px;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+}
+
+.dot,
+.dotSelected {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35);
+  transition: outline-offset 150ms ease;
+}
+
+.dotSelected {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
