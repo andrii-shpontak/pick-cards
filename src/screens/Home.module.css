@@ -87,6 +87,30 @@
   padding-right: 18px;
 }
 
+.reorderButton,
+.done {
+  min-height: var(--tap);
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.done {
+  padding: 0 16px;
+  margin-right: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.tileButton,
+.itemMain {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

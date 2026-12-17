@@ -16,6 +16,18 @@ export const uk = {
     addCard: 'Додати картку',
     addFavorite: 'Додати в обрані',
     removeFavorite: 'Прибрати з обраних',
+    reorder: 'Змінити порядок',
+    reorderDone: 'Готово',
+    moveUp: 'Перемістити {name} вгору',
+    moveDown: 'Перемістити {name} вниз',
+    dragHandle: 'Перетягнути {name}',
+    dragInstructions:
+      'Щоб перетягнути картку, натисни пробіл. Стрілки переміщують, пробіл кладе на місце, Escape скасовує.',
+    dragStart: 'Взято {name}.',
+    dragOver: '{name}: позиція {position} з {total}.',
+    dragEnd: '{name} покладено на позицію {position} з {total}.',
+    dragCancel: 'Переміщення скасовано. {name} повернуто на місце.',
+    moved: '{name}: позиція {position} з {total}.',
   },
   settings: {
     title: 'Налаштування',

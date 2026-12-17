@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { deleteCard as dbDeleteCard, getAllCards, putCard } from '../db/cards';
+import { deleteCard as dbDeleteCard, getAllCards, putCard, putCards } from '../db/cards';
 import { deleteCover, getCover, putCover } from '../db/covers';
 import { getSettings, putSettings } from '../db/settings';
 import { uk } from '../i18n/uk';
@@ -145,6 +145,13 @@ export async function restoreCard(card: Card): Promise<void> {
 export async function toggleFavorite(id: string): Promise<void> {
   const current = state.cards.find((c) => c.id === id);
   if (current) await updateCard(id, { favorite: !current.favorite });
+}
+
+export async function reorderCards(changed: readonly Card[]): Promise<void> {
+  if (changed.length === 0) return;
+  const byId = new Map(changed.map((card) => [card.id, card]));
+  setState({ cards: state.cards.map((c) => byId.get(c.id) ?? c) });
+  await persist(() => putCards(changed));
 }
 
 export async function markUsed(id: string): Promise<void> {
