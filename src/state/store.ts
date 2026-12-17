@@ -1,0 +1,153 @@
+import { useMemo, useSyncExternalStore } from 'react';
+import { deleteCard as dbDeleteCard, getAllCards, putCard } from '../db/cards';
+import { deleteCover, getCover, putCover } from '../db/covers';
+import { getSettings, putSettings } from '../db/settings';
+import { uk } from '../i18n/uk';
+import { showToast } from '../components/toastStore';
+import { DEFAULT_SETTINGS, type Card, type CoverImage, type Settings } from '../model/types';
+import { sortByOrder } from './selectors';
+
+export interface AppState {
+  status: 'loading' | 'ready' | 'error';
+  cards: Card[];
+  settings: Settings;
+}
+
+export type NewCardInput = Omit<Card, 'id' | 'order' | 'createdAt' | 'updatedAt' | 'favorite'> & {
+  favorite?: boolean;
+};
+
+export type CardPatch = Partial<Omit<Card, 'id' | 'createdAt'>>;
+
+let state: AppState = { status: 'loading', cards: [], settings: DEFAULT_SETTINGS };
+const listeners = new Set<() => void>();
+let writes: Promise<void> = Promise.resolve();
+// Covers of deleted cards, kept so that undoing a delete can bring the image back.
+const removedCovers = new Map<string, CoverImage>();
+
+function setState(patch: Partial<AppState>): void {
+  state = { ...state, ...patch };
+  for (const listener of listeners) listener();
+}
+
+function persist(write: () => Promise<void>): Promise<void> {
+  writes = writes.then(write).catch((error: unknown) => {
+    console.error('Failed to persist app data', error);
+    showToast(uk.errors.saveFailed);
+  });
+  return writes;
+}
+
+export function resetStore(): void {
+  removedCovers.clear();
+  writes = Promise.resolve();
+  setState({ status: 'loading', cards: [], settings: DEFAULT_SETTINGS });
+}
+
+export async function loadApp(): Promise<void> {
+  try {
+    const [cards, settings] = await Promise.all([getAllCards(), getSettings()]);
+    setState({ status: 'ready', cards: sortByOrder(cards), settings });
+  } catch (error) {
+    console.error('Failed to load app data', error);
+    setState({ status: 'error' });
+  }
+}
+
+export async function addCard(input: NewCardInput): Promise<Card> {
+  const now = Date.now();
+  const card: Card = {
+    ...input,
+    favorite: input.favorite ?? false,
+    id: crypto.randomUUID(),
+    order: state.cards.reduce((max, c) => Math.max(max, c.order), -1) + 1,
+    createdAt: now,
+    updatedAt: now,
+  };
+  setState({ cards: [...state.cards, card] });
+  await persist(() => putCard(card));
+  return card;
+}
+
+async function commitCard(next: Card): Promise<void> {
+  setState({ cards: state.cards.map((c) => (c.id === next.id ? next : c)) });
+  await persist(() => putCard(next));
+}
+
+export async function updateCard(id: string, patch: CardPatch): Promise<Card | undefined> {
+  const current = state.cards.find((c) => c.id === id);
+  if (!current) return undefined;
+  const next: Card = { ...current, ...patch, updatedAt: Date.now() };
+  await commitCard(next);
+  return next;
+}
+
+export async function deleteCard(id: string): Promise<Card | undefined> {
+  const card = state.cards.find((c) => c.id === id);
+  if (!card) return undefined;
+  setState({ cards: state.cards.filter((c) => c.id !== id) });
+  const { coverImageId } = card;
+  await persist(async () => {
+    if (coverImageId) {
+      const cover = await getCover(coverImageId);
+      if (cover) removedCovers.set(id, cover);
+      await deleteCover(coverImageId);
+    }
+    await dbDeleteCard(id);
+  });
+  return card;
+}
+
+export async function restoreCard(card: Card): Promise<void> {
+  if (state.cards.some((c) => c.id === card.id)) return;
+  setState({ cards: [...state.cards, card] });
+  await persist(async () => {
+    const cover = removedCovers.get(card.id);
+    removedCovers.delete(card.id);
+    if (cover) await putCover(cover);
+    await putCard(card);
+  });
+}
+
+export async function toggleFavorite(id: string): Promise<void> {
+  const current = state.cards.find((c) => c.id === id);
+  if (current) await updateCard(id, { favorite: !current.favorite });
+}
+
+export async function markUsed(id: string): Promise<void> {
+  const current = state.cards.find((c) => c.id === id);
+  if (current) await commitCard({ ...current, lastUsedAt: Date.now() });
+}
+
+export async function updateSettings(patch: Partial<Settings>): Promise<void> {
+  const next = { ...state.settings, ...patch };
+  setState({ settings: next });
+  await persist(() => putSettings(next));
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function getSnapshot(): AppState {
+  return state;
+}
+
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribe, getSnapshot);
+}
+
+export function useCards(): Card[] {
+  const { cards } = useAppState();
+  return useMemo(() => sortByOrder(cards), [cards]);
+}
+
+export function useCard(id: string | undefined): Card | undefined {
+  const { cards } = useAppState();
+  return cards.find((c) => c.id === id);
+}
+
+export function useSettings(): Settings {
+  return useAppState().settings;
+}

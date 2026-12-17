@@ -1,0 +1,60 @@
+export type BarcodeFormat =
+  | 'ean13'
+  | 'ean8'
+  | 'upca'
+  | 'upce'
+  | 'code128'
+  | 'code39'
+  | 'code93'
+  | 'codabar'
+  | 'itf'
+  | 'qrcode'
+  | 'pdf417'
+  | 'aztec'
+  | 'datamatrix'
+  | 'none';
+
+export interface Card {
+  id: string;
+  name: string;
+  number: string;
+  displayNumber?: string;
+  format: BarcodeFormat;
+  color: string;
+  coverImageId?: string;
+  note?: string;
+  favorite: boolean;
+  order: number;
+  createdAt: number;
+  updatedAt: number;
+  lastUsedAt?: number;
+}
+
+export interface CoverImage {
+  id: string;
+  blob: Blob;
+  original?: Blob;
+}
+
+export type ThemeSetting = 'system' | 'light' | 'dark';
+
+export interface PinLock {
+  mode: 'lock' | 'encrypt';
+  salt: string;
+  verifier: string;
+  autoLockSeconds: number;
+}
+
+export interface Settings {
+  theme: ThemeSetting;
+  onboardingDone: boolean;
+  pinLock: PinLock | null;
+  persistentStorageGranted?: boolean;
+  lastBackupAt?: number;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'system',
+  onboardingDone: false,
+  pinLock: null,
+};
