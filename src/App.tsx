@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { CardForm } from './screens/CardForm';
 import { CardView } from './screens/CardView';
 import { Home } from './screens/Home';
+import { ImportCard } from './screens/ImportCard';
 import { Settings } from './screens/Settings';
 import { navigate, useRoute } from './router';
 import { ToastHost } from './components/ToastHost';
@@ -22,7 +23,7 @@ function EditCard({ id }: { id: string }) {
 }
 
 function Routes() {
-  const { segments } = useRoute();
+  const { segments, query } = useRoute();
   switch (segments[0]) {
     case 'settings':
       return <Settings />;
@@ -32,6 +33,8 @@ function Routes() {
           <Scanner />
         </Suspense>
       );
+    case 'import':
+      return <ImportCard param={query.c ?? ''} />;
     case 'add':
       return <CardForm />;
     case 'card': {

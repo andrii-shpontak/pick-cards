@@ -1,4 +1,11 @@
-import { FORMAT_ORDER } from '../barcode/formats';
+import {
+  isBarcodeFormat,
+  isHexColor,
+  isNumber,
+  isObject,
+  isString,
+  optional,
+} from '../lib/validate';
 import type { Card } from '../model/types';
 
 export const BACKUP_APP = 'pick-cards';
@@ -39,29 +46,12 @@ export function buildBackup(
   };
 }
 
-type Json = Record<string, unknown>;
-
-function isObject(value: unknown): value is Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-const isString = (value: unknown): value is string => typeof value === 'string';
-const isNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value);
-
-function optional<T>(value: unknown, guard: (v: unknown) => v is T): value is T | undefined {
-  return value === undefined || guard(value);
-}
-
-const FORMATS: ReadonlySet<string> = new Set(FORMAT_ORDER);
-
 function parseCard(value: unknown): Card | null {
   if (!isObject(value)) return null;
   const { id, name, number, displayNumber, format, color, coverImageId, note } = value;
   const { favorite, order, createdAt, updatedAt, lastUsedAt } = value;
   if (!isString(id) || id === '' || !isString(name) || !isString(number)) return null;
-  if (!isString(format) || !FORMATS.has(format)) return null;
-  if (!isString(color) || !/^#[0-9a-f]{6}$/i.test(color)) return null;
+  if (!isBarcodeFormat(format) || !isHexColor(color)) return null;
   if (typeof favorite !== 'boolean') return null;
   if (!isNumber(order) || !isNumber(createdAt) || !isNumber(updatedAt)) return null;
   if (!optional(displayNumber, isString) || !optional(coverImageId, isString)) return null;
@@ -70,7 +60,7 @@ function parseCard(value: unknown): Card | null {
     id,
     name,
     number,
-    format: format as Card['format'],
+    format,
     color,
     favorite,
     order,
@@ -138,7 +128,8 @@ export function parseBackup(text: string): ParseResult {
 }
 
 const compact = (value: string): string => value.replace(/\s+/g, '');
-const duplicateKey = (card: Card): string => `${card.format}\u0000${compact(card.number)}`;
+export const duplicateKey = (card: Pick<Card, 'format' | 'number'>): string =>
+  `${card.format}\u0000${compact(card.number)}`;
 
 export function mergePlan(
   existing: readonly Card[],

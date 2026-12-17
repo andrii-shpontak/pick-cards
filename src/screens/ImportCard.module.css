@@ -1,0 +1,114 @@
+.page {
+  min-height: 100dvh;
+  padding: calc(20px + var(--safe-top)) 0 32px;
+}
+
+.title {
+  padding: 0 18px 12px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.text {
+  padding: 0 18px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.face {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.586;
+  margin: 6px 18px 16px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  font-weight: 800;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.digits {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.plate {
+  margin: 0 18px;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.plate > * {
+  margin: 0 auto;
+  max-height: 160px;
+}
+
+.number {
+  margin: 10px 18px 0;
+  font-family: ui-monospace, monospace;
+  text-align: center;
+  letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 12px 18px 0;
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.noteLabel {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.duplicate {
+  margin: 14px 18px 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.primary,
+.secondary {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.primary {
+  background: var(--accent);
+  color: #16161a;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+}
+
+.secondary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.intro {
+  display: block;
+  padding: 12px 18px;
+  text-align: center;
+  color: var(--accent-text);
+  font-size: 14px;
+}

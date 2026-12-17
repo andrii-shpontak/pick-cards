@@ -3,11 +3,14 @@ import { Barcode } from '../components/Barcode';
 import { CardFace } from '../components/CardFace';
 import { IconButton } from '../components/IconButton';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ShareSheet } from '../components/ShareSheet';
 import { BackIcon, MoreIcon } from '../components/icons';
 import { showToast } from '../components/toastStore';
 import { uk } from '../i18n/uk';
+import { fillTemplate } from '../lib/template';
 import { groupNumber } from '../lib/number';
 import { navigate } from '../router';
+import { shareUrl } from '../share/link';
 import { lastDigits } from '../state/selectors';
 import { deleteCard, markUsed, restoreCard, useCard } from '../state/store';
 import { Cashier } from './Cashier';
@@ -18,6 +21,7 @@ export function CardView({ id }: { id: string }) {
   const [cashierOpen, setCashierOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const usedFor = useRef<string | null>(null);
@@ -157,6 +161,9 @@ export function CardView({ id }: { id: string }) {
       {card.note ? <p className={styles.note}>{card.note}</p> : null}
 
       <div className={styles.actions}>
+        <button type="button" className={styles.secondary} onClick={() => setSharing(true)}>
+          {uk.card.share}
+        </button>
         <button type="button" className={styles.primary} onClick={() => setCashierOpen(true)}>
           {uk.card.fullscreen}
         </button>
@@ -170,6 +177,18 @@ export function CardView({ id }: { id: string }) {
           cancelLabel={uk.card.deleteCancel}
           onConfirm={() => void remove()}
           onCancel={() => setConfirmingDelete(false)}
+        />
+      ) : null}
+
+      {sharing ? (
+        <ShareSheet
+          title={uk.card.share}
+          url={shareUrl(card)}
+          shareTitle={card.name}
+          shareText={fillTemplate(uk.card.shareText, { name: card.name })}
+          warning={uk.card.shareWarning}
+          footnote={uk.card.shareFootnote}
+          onClose={() => setSharing(false)}
         />
       ) : null}
 
