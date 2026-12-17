@@ -206,14 +206,30 @@ function BackupSection() {
           text={
             pending.cards.length === 0
               ? t.backup.previewEmpty
-              : fillTemplate(t.backup.previewMerge, {
-                  added: preview.cards.length,
-                  skipped: preview.skipped,
-                })
+              : preview.skipped > 0
+                ? fillTemplate(t.backup.previewMerge, {
+                    added: preview.cards.length,
+                    skipped: preview.skipped,
+                  })
+                : undefined
+          }
+          addLabel={
+            cards.length === 0
+              ? fillTemplate(
+                  pluralFor(
+                    language,
+                    preview.cards.length,
+                    t.backup.addOne,
+                    t.backup.addFew,
+                    t.backup.addMany,
+                  ),
+                  { count: preview.cards.length },
+                )
+              : t.backup.merge
           }
           canImport={pending.cards.length > 0}
           onMerge={() => void runImport('merge')}
-          onReplace={() => setConfirmReplace(true)}
+          onReplace={cards.length > 0 ? () => setConfirmReplace(true) : undefined}
           onCancel={() => setPending(null)}
         />
       )}

@@ -5,16 +5,18 @@ import styles from './ImportPreviewDialog.module.css';
 
 interface ImportPreviewDialogProps {
   title: string;
-  text: string;
+  text?: string;
+  addLabel: string;
   canImport: boolean;
   onMerge: () => void;
-  onReplace: () => void;
+  onReplace?: () => void;
   onCancel: () => void;
 }
 
 export function ImportPreviewDialog({
   title,
   text,
+  addLabel,
   canImport,
   onMerge,
   onReplace,
@@ -65,16 +67,18 @@ export function ImportPreviewDialog({
         <h2 id={titleId} className={dialog.title}>
           {title}
         </h2>
-        <p className={dialog.text}>{text}</p>
-        <div className={styles.actions}>
+        {text && <p className={dialog.text}>{text}</p>}
+        <div className={text ? styles.actions : `${styles.actions} ${styles.actionsNoText}`}>
           {canImport && (
             <>
               <button ref={firstRef} type="button" className={dialog.confirm} onClick={onMerge}>
-                {t.backup.merge}
+                {addLabel}
               </button>
-              <button type="button" className={dialog.cancel} onClick={onReplace}>
-                {t.backup.replace}
-              </button>
+              {onReplace && (
+                <button type="button" className={dialog.cancel} onClick={onReplace}>
+                  {t.backup.replace}
+                </button>
+              )}
             </>
           )}
           <button
