@@ -12,6 +12,7 @@ import {
   addCard,
   deleteCard,
   loadApp,
+  rememberColor,
   markUsed,
   resetStore,
   restoreCard,
@@ -73,6 +74,32 @@ describe('store actions', () => {
     await restoreCard(card);
     expect(await getAllCards()).toEqual([card]);
     expect(await getCover('cov')).toBeDefined();
+  });
+
+  it('stores a new cover with the card, replaces it and removes it', async () => {
+    const first = { id: 'c1', blob: new Blob(['1']) };
+    const card = await addCard(input, { type: 'set', cover: first });
+    expect(card.coverImageId).toBe('c1');
+    expect(await getCover('c1')).toBeDefined();
+
+    const second = { id: 'c2', blob: new Blob(['2']) };
+    const replaced = await updateCard(card.id, { name: 'X' }, { type: 'set', cover: second });
+    expect(replaced?.coverImageId).toBe('c2');
+    expect(await getCover('c1')).toBeUndefined();
+    expect(await getCover('c2')).toBeDefined();
+
+    const removed = await updateCard(card.id, {}, { type: 'remove' });
+    expect(removed?.coverImageId).toBeUndefined();
+    expect('coverImageId' in (removed ?? {})).toBe(false);
+    expect(await getCover('c2')).toBeUndefined();
+    expect((await getAllCards())[0]?.coverImageId).toBeUndefined();
+  });
+
+  it('remembers recent colours, newest first without duplicates', async () => {
+    await rememberColor('#111111');
+    await rememberColor('#222222');
+    await rememberColor('#111111');
+    expect((await getSettings()).recentColors).toEqual(['#111111', '#222222']);
   });
 
   it('updateSettings persists', async () => {

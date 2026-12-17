@@ -4,6 +4,7 @@ import { deleteCover, getCover, putCover } from '../db/covers';
 import { getSettings, putSettings } from '../db/settings';
 import { uk } from '../i18n/uk';
 import { showToast } from '../components/toastStore';
+import { pushRecentColor } from '../lib/color';
 import { DEFAULT_SETTINGS, type Card, type CoverImage, type Settings } from '../model/types';
 import { sortByOrder } from './selectors';
 
@@ -18,6 +19,8 @@ export type NewCardInput = Omit<Card, 'id' | 'order' | 'createdAt' | 'updatedAt'
 };
 
 export type CardPatch = Partial<Omit<Card, 'id' | 'createdAt'>>;
+
+export type CoverChange = { type: 'set'; cover: CoverImage } | { type: 'remove' };
 
 let state: AppState = { status: 'loading', cards: [], settings: DEFAULT_SETTINGS };
 const listeners = new Set<() => void>();
@@ -54,7 +57,7 @@ export async function loadApp(): Promise<void> {
   }
 }
 
-export async function addCard(input: NewCardInput): Promise<Card> {
+export async function addCard(input: NewCardInput, coverChange?: CoverChange): Promise<Card> {
   const now = Date.now();
   const card: Card = {
     ...input,
@@ -64,21 +67,51 @@ export async function addCard(input: NewCardInput): Promise<Card> {
     createdAt: now,
     updatedAt: now,
   };
+  if (coverChange?.type === 'set') {
+    const { cover } = coverChange;
+    card.coverImageId = cover.id;
+    await persist(async () => {
+      await putCover(cover);
+      await putCard(card);
+      setState({ cards: [...state.cards, card] });
+    });
+    return card;
+  }
   setState({ cards: [...state.cards, card] });
   await persist(() => putCard(card));
   return card;
 }
 
-async function commitCard(next: Card): Promise<void> {
-  setState({ cards: state.cards.map((c) => (c.id === next.id ? next : c)) });
-  await persist(() => putCard(next));
+async function commitCard(next: Card, previous?: Card, coverChange?: CoverChange): Promise<void> {
+  const apply = () => setState({ cards: state.cards.map((c) => (c.id === next.id ? next : c)) });
+  if (!coverChange) {
+    apply();
+    await persist(() => putCard(next));
+    return;
+  }
+  // The cover must be stored before the card shows up with its id, or the first lookup misses it.
+  await persist(async () => {
+    if (coverChange.type === 'set') await putCover(coverChange.cover);
+    await putCard(next);
+    apply();
+    const oldId = previous?.coverImageId;
+    if (oldId && oldId !== next.coverImageId) await deleteCover(oldId);
+  });
 }
 
-export async function updateCard(id: string, patch: CardPatch): Promise<Card | undefined> {
+export async function updateCard(
+  id: string,
+  patch: CardPatch,
+  coverChange?: CoverChange,
+): Promise<Card | undefined> {
   const current = state.cards.find((c) => c.id === id);
   if (!current) return undefined;
   const next: Card = { ...current, ...patch, updatedAt: Date.now() };
-  await commitCard(next);
+  if (next.displayNumber === undefined) delete next.displayNumber;
+  if (next.note === undefined) delete next.note;
+  if (coverChange?.type === 'set') next.coverImageId = coverChange.cover.id;
+  else if (coverChange?.type === 'remove') delete next.coverImageId;
+  await commitCard(next, current, coverChange);
   return next;
 }
 
@@ -100,12 +133,12 @@ export async function deleteCard(id: string): Promise<Card | undefined> {
 
 export async function restoreCard(card: Card): Promise<void> {
   if (state.cards.some((c) => c.id === card.id)) return;
-  setState({ cards: [...state.cards, card] });
   await persist(async () => {
     const cover = removedCovers.get(card.id);
     removedCovers.delete(card.id);
     if (cover) await putCover(cover);
     await putCard(card);
+    setState({ cards: [...state.cards, card] });
   });
 }
 
@@ -123,6 +156,13 @@ export async function updateSettings(patch: Partial<Settings>): Promise<void> {
   const next = { ...state.settings, ...patch };
   setState({ settings: next });
   await persist(() => putSettings(next));
+}
+
+export async function rememberColor(color: string): Promise<void> {
+  const current = state.settings.recentColors ?? [];
+  const next = pushRecentColor(current, color);
+  if (next.length === current.length && next.every((c, i) => c === current[i])) return;
+  await updateSettings({ recentColors: next });
 }
 
 function subscribe(listener: () => void): () => void {
