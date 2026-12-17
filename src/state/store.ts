@@ -20,7 +20,7 @@ import { getDb } from '../db/db';
 import { encryptPlainRecords } from '../db/reencrypt';
 import { wipeAll } from '../db/wipe';
 import { dismissAllToasts, showToast } from '../components/toastStore';
-import { takeScanDraft } from './scanDraft';
+import { clearFormSnapshot, takeScanDraft } from './scanDraft';
 import { clearCoverCache } from './covers';
 import { sortByOrder } from './selectors';
 
@@ -69,6 +69,8 @@ function persist(write: () => Promise<void>): Promise<void> {
 
 export function resetStore(): void {
   removedCovers.clear();
+  clearCoverCache();
+  dismissAllToasts();
   writes = Promise.resolve();
   setSession({ encrypted: false, key: null });
   setState({ status: 'loading', cards: [], settings: DEFAULT_SETTINGS });
@@ -107,6 +109,7 @@ export async function lockNow(): Promise<void> {
   clearCoverCache();
   dismissAllToasts();
   takeScanDraft();
+  clearFormSnapshot();
   // Queued writes still need the key; a running mode switch must finish before it is dropped.
   await serialize(async () => clearSessionKey());
 }
@@ -304,6 +307,8 @@ export async function importBackup(
     await writeImport(plan.cards, covers, mode === 'replace');
     if (mode === 'replace') {
       removedCovers.clear();
+      clearCoverCache();
+      dismissAllToasts();
       setState({ cards: plan.cards });
     } else {
       setState({ cards: [...state.cards, ...plan.cards] });

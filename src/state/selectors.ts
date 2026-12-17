@@ -1,3 +1,4 @@
+import { normalizeForSearch } from '../data/stores';
 import type { Card } from '../model/types';
 
 export const MAX_TILES = 4;
@@ -22,9 +23,11 @@ export function filterCards(cards: readonly Card[], query: string): Card[] {
   const text = query.trim().toLowerCase();
   if (!text) return [...cards];
   const compact = stripSpaces(text);
+  const folded = normalizeForSearch(text);
   return cards.filter(
     (card) =>
       card.name.toLowerCase().includes(text) ||
+      normalizeForSearch(card.name).includes(folded) ||
       stripSpaces(card.number).toLowerCase().includes(compact) ||
       (card.displayNumber !== undefined &&
         stripSpaces(card.displayNumber).toLowerCase().includes(compact)),
@@ -43,16 +46,17 @@ export function reorderGroup(
 ): Card[] {
   const inRange = (i: number) => Number.isInteger(i) && i >= 0 && i < groupIds.length;
   if (fromIndex === toIndex || !inRange(fromIndex) || !inRange(toIndex)) return [];
-  const byId = new Map(cards.map((card) => [card.id, card]));
-  const group = groupIds.flatMap((id) => byId.get(id) ?? []);
-  if (group.length !== groupIds.length) return [];
-  // The group keeps its own set of order values, so cards outside it never move.
-  const slots = group.map((card) => card.order).sort((a, b) => a - b);
-  const sequence = [...group];
-  const moved = sequence.splice(fromIndex, 1);
-  sequence.splice(toIndex, 0, ...moved);
-  return sequence.flatMap((card, index) => {
-    const order = slots[index];
-    return order === undefined || card.order === order ? [] : [{ ...card, order }];
-  });
+  const { tiles, rest } = splitFavorites(cards);
+  const sequence = [...tiles, ...rest];
+  const start = sequence.findIndex((card) => card.id === groupIds[0]);
+  const group = sequence.slice(start, start + groupIds.length);
+  if (start < 0 || group.some((card, i) => card.id !== groupIds[i])) return [];
+  const moved = group.splice(fromIndex, 1);
+  group.splice(toIndex, 0, ...moved);
+  // A favorite behind a non-favorite would snap back on the next split, changing the tiles.
+  if (group.some((card, i) => i > 0 && card.favorite && !(group[i - 1]?.favorite ?? true)))
+    return [];
+  sequence.splice(start, group.length, ...group);
+  // Renumbering the whole visible sequence keeps order values consistent with what is shown.
+  return sequence.flatMap((card, order) => (card.order === order ? [] : [{ ...card, order }]));
 }

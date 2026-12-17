@@ -18,6 +18,7 @@ import { BackIcon } from '../components/icons';
 import { uk } from '../i18n/uk';
 import type { ThemeSetting } from '../model/types';
 import { fillTemplate } from '../lib/template';
+import { plural } from '../lib/plural';
 import { navigate } from '../router';
 import { importBackup, updateSettings, useAppState, useSettings } from '../state/store';
 import { AboutSection } from './AboutSection';
@@ -174,7 +175,15 @@ function BackupSection() {
       )}
       {pending && preview && !confirmReplace && (
         <ImportPreviewDialog
-          title={fillTemplate(uk.backup.previewTitle, { count: pending.cards.length })}
+          title={fillTemplate(
+            plural(
+              pending.cards.length,
+              uk.backup.previewTitleOne,
+              uk.backup.previewTitleFew,
+              uk.backup.previewTitleMany,
+            ),
+            { count: pending.cards.length },
+          )}
           text={
             pending.cards.length === 0
               ? uk.backup.previewEmpty

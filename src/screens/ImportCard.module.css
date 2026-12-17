@@ -105,10 +105,31 @@
   border: 1px solid var(--line);
 }
 
-.intro {
-  display: block;
-  padding: 12px 18px;
-  text-align: center;
-  color: var(--accent-text);
+.introCard {
+  margin: 0 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.introText {
+  margin: 0;
   font-size: 14px;
+  line-height: 1.4;
+}
+
+.introButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  border-radius: 12px;
+  background: var(--accent);
+  color: #16161a;
+  font-weight: 600;
+  text-decoration: none;
 }

@@ -63,6 +63,15 @@ export function ImportCard({ param }: { param: string }) {
 
   return (
     <main className={styles.page}>
+      {settings.onboardingDone ? null : (
+        <section className={styles.introCard}>
+          <p className={styles.introText}>{uk.importCard.introText}</p>
+          <a className={styles.introButton} href={introHref(`#/import?c=${param}`)}>
+            {uk.importCard.introAction}
+          </a>
+        </section>
+      )}
+
       <h1 className={styles.title}>{uk.importCard.title}</h1>
 
       <CardFace color={payload.c} className={styles.face}>
@@ -118,12 +127,6 @@ export function ImportCard({ param }: { param: string }) {
           {uk.importCard.cancel}
         </button>
       </div>
-
-      {settings.onboardingDone ? null : (
-        <a className={styles.intro} href={introHref(`#/import?c=${param}`)}>
-          {uk.importCard.firstTime}
-        </a>
-      )}
     </main>
   );
 }

@@ -62,6 +62,20 @@ export function PinDialog({
       event.stopPropagation();
       // A running re-encryption cannot be abandoned half-way from the UI.
       if (!busyRef.current) onCancelRef.current();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled)');
+    if (!focusable || focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === dialogRef.current)) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first?.focus();
     }
   }
 

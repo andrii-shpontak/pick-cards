@@ -268,9 +268,16 @@ export function Home() {
         <div className={styles.content}>
           {tiles.length > 0 && (
             <section aria-labelledby="favorites-title">
-              <h2 id="favorites-title" className={styles.sec}>
-                {uk.home.favorites}
-              </h2>
+              <div className={styles.secRow}>
+                <h2 id="favorites-title" className={styles.sec}>
+                  {uk.home.favorites}
+                </h2>
+                {rest.length === 0 && (
+                  <button type="button" className={styles.reorderButton} onClick={startReorder}>
+                    {uk.home.reorder}
+                  </button>
+                )}
+              </div>
               <div className={styles.grid}>
                 {tiles.map((card) => (
                   <Tile key={card.id} card={card} onLongPress={startReorder} />

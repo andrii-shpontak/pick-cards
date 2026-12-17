@@ -8,6 +8,7 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import { uk } from '../i18n/uk';
+import { RotateIcon } from './icons';
 import {
   decodeDownscaled,
   encodeCanvas,
@@ -60,6 +61,13 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
   useEffect(() => {
     onCancelRef.current = onCancel;
   }, [onCancel]);
+
+  useEffect(() => {
+    const previous = document.activeElement;
+    return () => {
+      if (previous instanceof HTMLElement) previous.focus();
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -304,7 +312,7 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
           disabled={!ready}
           onClick={() => setTurns((current) => (current + 1) % 4)}
         >
-          ⟳ {uk.cropper.rotateLabel}
+          <RotateIcon size={18} /> {uk.cropper.rotateLabel}
         </button>
       </div>
       <p className={styles.hint}>{uk.cropper.hint}</p>

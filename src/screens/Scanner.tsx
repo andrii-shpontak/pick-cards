@@ -6,7 +6,7 @@ import { readPhoto } from '../barcode/scan/photo';
 import { CloseIcon, TorchIcon } from '../components/icons';
 import { uk } from '../i18n/uk';
 import { navigate } from '../router';
-import { setScanDraft } from '../state/scanDraft';
+import { clearFormSnapshot, setScanDraft } from '../state/scanDraft';
 import styles from './Scanner.module.css';
 
 type Phase = 'starting' | 'running' | 'denied' | 'unavailable' | 'detectorFailed';
@@ -25,6 +25,7 @@ interface CameraOutcome {
 }
 
 const SCAN_INTERVAL_MS = 200;
+const MAX_DETECT_FAILURES = 5;
 
 function supportsTorch(track: MediaStreamTrack): boolean {
   const capabilities: TorchCapabilities = track.getCapabilities();
@@ -42,6 +43,8 @@ export function Scanner() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const detectorRef = useRef<Detector | null>(null);
+  const aliveRef = useRef(true);
+  const detectorFailedRef = useRef(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>('starting');
   const [torchAvailable, setTorchAvailable] = useState(false);
@@ -60,7 +63,7 @@ export function Scanner() {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
       });
-      if (streamRef.current || document.hidden) {
+      if (streamRef.current || document.hidden || !aliveRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         outcome = null;
       } else {
@@ -69,6 +72,11 @@ export function Scanner() {
         if (video) {
           video.srcObject = stream;
           await video.play().catch(() => undefined);
+        }
+        if (!aliveRef.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          if (streamRef.current === stream) streamRef.current = null;
+          return null;
         }
         const track = stream.getVideoTracks()[0];
         outcome = { phase: 'running', torch: track !== undefined && supportsTorch(track) };
@@ -81,20 +89,28 @@ export function Scanner() {
 
   const launch = useCallback(() => {
     void startCamera().then((outcome) => {
-      if (!outcome) return;
+      if (!outcome || !aliveRef.current) return;
+      if (detectorFailedRef.current) {
+        stopCamera();
+        return;
+      }
       setTorchAvailable(outcome.torch);
       setPhase(outcome.phase);
     });
-  }, [startCamera]);
+  }, [startCamera, stopCamera]);
 
   useEffect(() => {
+    aliveRef.current = true;
     let cancelled = false;
     getDetector().then(
       (detector) => {
         if (!cancelled) detectorRef.current = detector;
       },
       () => {
-        if (!cancelled) setPhase('detectorFailed');
+        if (cancelled) return;
+        detectorFailedRef.current = true;
+        stopCamera();
+        setPhase('detectorFailed');
       },
     );
     launch();
@@ -104,13 +120,15 @@ export function Scanner() {
         stopCamera();
         setPhase('starting');
         setTorchOn(false);
-      } else {
+      } else if (!detectorFailedRef.current) {
         launch();
       }
     }
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       cancelled = true;
+      aliveRef.current = false;
+      if (!/^#\/(add|scan)/.test(window.location.hash)) clearFormSnapshot();
       document.removeEventListener('visibilitychange', onVisibility);
       stopCamera();
     };
@@ -119,6 +137,7 @@ export function Scanner() {
   useEffect(() => {
     if (phase !== 'running') return;
     let busy = false;
+    let failures = 0;
     const timer = window.setInterval(() => {
       const video = videoRef.current;
       const detector = detectorRef.current;
@@ -127,6 +146,8 @@ export function Scanner() {
       detector
         .detect(video)
         .then((detections) => {
+          failures = 0;
+          if (!aliveRef.current) return;
           const result = firstResult(detections);
           if (!result) return;
           window.clearInterval(timer);
@@ -135,7 +156,14 @@ export function Scanner() {
           setScanDraft(result);
           navigate('/add', { replace: true });
         })
-        .catch(() => undefined)
+        .catch(() => {
+          failures += 1;
+          if (failures < MAX_DETECT_FAILURES || !aliveRef.current) return;
+          window.clearInterval(timer);
+          detectorFailedRef.current = true;
+          stopCamera();
+          setPhase('detectorFailed');
+        })
         .finally(() => {
           busy = false;
         });

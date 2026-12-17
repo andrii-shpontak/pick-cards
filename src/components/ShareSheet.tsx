@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useBarcode } from '../barcode/useBarcode';
 import { uk } from '../i18n/uk';
+import { QR_MAX_URL_LENGTH } from '../share/link';
 import { showToast } from './toastStore';
 import styles from './ShareSheet.module.css';
 
@@ -18,6 +19,22 @@ function isAbort(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
 
+function QrImage({ url }: { url: string }) {
+  const qr = useBarcode(url, 'qrcode');
+  return qr.status === 'ready' ? (
+    <img
+      className={styles.qrImage}
+      src={qr.barcode.dataUrl}
+      alt={uk.share.qrAlt}
+      draggable={false}
+    />
+  ) : (
+    <p className={styles.qrMessage} role={qr.status === 'error' ? 'alert' : 'status'}>
+      {qr.status === 'error' ? uk.barcode.renderError : uk.barcode.loading}
+    </p>
+  );
+}
+
 export function ShareSheet({
   title,
   url,
@@ -32,7 +49,7 @@ export function ShareSheet({
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   const [manual, setManual] = useState(false);
-  const qr = useBarcode(url, 'qrcode');
+  const qrFits = url.length <= QR_MAX_URL_LENGTH;
   const canShare = typeof navigator.share === 'function';
 
   useEffect(() => {
@@ -97,20 +114,15 @@ export function ShareSheet({
           {title}
         </h2>
         <div className={styles.qr}>
-          {qr.status === 'ready' ? (
-            <img
-              className={styles.qrImage}
-              src={qr.barcode.dataUrl}
-              alt={uk.share.qrAlt}
-              draggable={false}
-            />
+          {qrFits ? (
+            <QrImage url={url} />
           ) : (
-            <p className={styles.qrMessage} role={qr.status === 'error' ? 'alert' : 'status'}>
-              {qr.status === 'error' ? uk.barcode.renderError : uk.barcode.loading}
+            <p className={styles.qrMessage} role="status">
+              {uk.share.qrTooLong}
             </p>
           )}
         </div>
-        <p className={styles.hint}>{uk.share.qrHint}</p>
+        {qrFits ? <p className={styles.hint}>{uk.share.qrHint}</p> : null}
         {manual ? (
           <>
             <p className={styles.hint} role="alert">

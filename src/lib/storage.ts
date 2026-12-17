@@ -1,3 +1,5 @@
+import { uk } from '../i18n/uk';
+
 export type PersistResult = 'granted' | 'denied' | 'unsupported';
 
 export function isPersistSupported(): boolean {
@@ -34,7 +36,7 @@ export async function readUsage(): Promise<number | null> {
 const KB = 1024;
 
 export function formatBytes(bytes: number): string {
-  if (bytes < KB) return `${Math.round(bytes)} Б`;
-  if (bytes < KB * KB) return `${Math.round(bytes / KB)} КБ`;
-  return `${(bytes / (KB * KB)).toFixed(1).replace('.', ',')} МБ`;
+  if (bytes < KB) return `${Math.round(bytes)} ${uk.units.byte}`;
+  if (bytes < KB * KB) return `${Math.round(bytes / KB)} ${uk.units.kilobyte}`;
+  return `${(bytes / (KB * KB)).toFixed(1).replace('.', ',')} ${uk.units.megabyte}`;
 }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeCard } from '../test/factories';
-import { decodeShare, encodeShare, shareUrl } from './link';
+import { decodeShare, encodeShare, fitsShareLimit, shareUrl } from './link';
 
 function bytesToB64url(bytes: Uint8Array): string {
   let binary = '';
@@ -17,6 +17,17 @@ function payloadKeys(param: string): string[] {
 }
 
 describe('share link', () => {
+  it('reports whether a card fits into a link the importer accepts', () => {
+    expect(fitsShareLimit(makeCard())).toBe(true);
+    const longest = makeCard({
+      name: 'Ж'.repeat(200),
+      number: '9'.repeat(500),
+      displayNumber: '8'.repeat(500),
+      note: 'Ї'.repeat(1000),
+    });
+    expect(fitsShareLimit(longest)).toBe(decodeShare(encodeShare(longest)) !== null);
+  });
+
   afterEach(() => vi.unstubAllGlobals());
 
   it('round-trips Cyrillic, emoji and notes', () => {

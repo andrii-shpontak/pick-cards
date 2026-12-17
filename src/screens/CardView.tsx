@@ -10,7 +10,7 @@ import { uk } from '../i18n/uk';
 import { fillTemplate } from '../lib/template';
 import { groupNumber } from '../lib/number';
 import { navigate } from '../router';
-import { shareUrl } from '../share/link';
+import { fitsShareLimit, shareUrl } from '../share/link';
 import { lastDigits } from '../state/selectors';
 import { deleteCard, markUsed, restoreCard, useCard } from '../state/store';
 import { Cashier } from './Cashier';
@@ -94,7 +94,7 @@ export function CardView({ id }: { id: string }) {
           <button
             type="button"
             className={styles.edit}
-            onClick={() => navigate(`/card/${encodeURIComponent(id)}/edit`)}
+            onClick={() => navigate(`/card/${encodeURIComponent(id)}/edit`, { fromCard: true })}
           >
             {uk.card.edit}
           </button>
@@ -161,7 +161,14 @@ export function CardView({ id }: { id: string }) {
       {card.note ? <p className={styles.note}>{card.note}</p> : null}
 
       <div className={styles.actions}>
-        <button type="button" className={styles.secondary} onClick={() => setSharing(true)}>
+        <button
+          type="button"
+          className={styles.secondary}
+          onClick={() => {
+            if (fitsShareLimit(card)) setSharing(true);
+            else showToast(uk.share.tooLong);
+          }}
+        >
           {uk.card.share}
         </button>
         <button type="button" className={styles.primary} onClick={() => setCashierOpen(true)}>

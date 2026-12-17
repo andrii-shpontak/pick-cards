@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const showToast = vi.hoisted(() => vi.fn());
-vi.mock('../components/toastStore', () => ({ showToast }));
+vi.mock('../components/toastStore', () => ({ showToast, dismissAllToasts: vi.fn() }));
 
 import { getAllCards } from '../db/cards';
 import { closeDb } from '../db/db';

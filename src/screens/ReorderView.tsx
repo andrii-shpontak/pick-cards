@@ -47,6 +47,8 @@ interface ItemProps {
   card: Card;
   index: number;
   total: number;
+  blockUp?: boolean;
+  blockDown?: boolean;
   onMove: (from: number, to: number) => void;
   reducedMotion: boolean;
 }
@@ -63,6 +65,8 @@ function Controls({
   card,
   index,
   total,
+  blockUp,
+  blockDown,
   onMove,
   attributes,
   listeners,
@@ -72,14 +76,14 @@ function Controls({
     <div className={reorder.controls}>
       <IconButton
         label={fillTemplate(uk.home.moveUp, { name: card.name })}
-        disabled={index === 0}
+        disabled={index === 0 || blockUp}
         onClick={() => onMove(index, index - 1)}
       >
         <ArrowUpIcon size={22} />
       </IconButton>
       <IconButton
         label={fillTemplate(uk.home.moveDown, { name: card.name })}
-        disabled={index === total - 1}
+        disabled={index === total - 1 || blockDown}
         onClick={() => onMove(index, index + 1)}
       >
         <ArrowDownIcon size={22} />
@@ -267,6 +271,8 @@ export default function ReorderView() {
           card={card}
           index={index}
           total={rest.length}
+          blockUp={!card.favorite && rest[index - 1]?.favorite === true}
+          blockDown={card.favorite && rest[index + 1]?.favorite === false}
           onMove={onMove}
           reducedMotion={reducedMotion}
         />
