@@ -11,6 +11,10 @@
   padding: 12px 10px 10px;
 }
 
+.name {
+  font: inherit;
+}
+
 .face {
   display: flex;
   flex-direction: column;

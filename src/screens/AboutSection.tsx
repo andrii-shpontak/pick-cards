@@ -8,6 +8,8 @@ import styles from './Settings.module.css';
 
 const REPOSITORY_URL = 'https://github.com/andrii-shpontak/pick-cards';
 
+const LICENSES_URL = `${import.meta.env.BASE_URL}THIRD_PARTY_LICENSES.txt`;
+
 const UPDATE_TOAST = {
   latest: uk.settings.upToDate,
   found: uk.settings.updateFound,
@@ -46,6 +48,9 @@ export function AboutSection() {
       <div className={`${styles.group} ${styles.spaced}`}>
         <a className={styles.action} href={REPOSITORY_URL} target="_blank" rel="noopener">
           {uk.settings.repository}
+        </a>
+        <a className={styles.action} href={LICENSES_URL} target="_blank" rel="noopener">
+          {uk.settings.licenses}
         </a>
         <button
           type="button"

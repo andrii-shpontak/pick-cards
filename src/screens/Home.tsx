@@ -194,15 +194,18 @@ export function Home() {
       <header className={styles.top}>
         {reordering ? (
           <>
-            <div className={styles.logo}>
-              П<b>і</b>к
-            </div>
+            <h1 className={styles.logo}>
+              {uk.app.wordmark[0]}
+              <b>{uk.app.wordmark[1]}</b>
+              {uk.app.wordmark[2]}
+            </h1>
             <button type="button" className={styles.done} onClick={() => setReordering(false)}>
               {uk.home.reorderDone}
             </button>
           </>
         ) : searching ? (
           <div className={styles.searchBar}>
+            <h1 className={styles.visuallyHidden}>{uk.app.name}</h1>
             <SearchIcon size={20} />
             <input
               className={styles.searchInput}
@@ -222,9 +225,11 @@ export function Home() {
           </div>
         ) : (
           <>
-            <div className={styles.logo}>
-              П<b>і</b>к
-            </div>
+            <h1 className={styles.logo}>
+              {uk.app.wordmark[0]}
+              <b>{uk.app.wordmark[1]}</b>
+              {uk.app.wordmark[2]}
+            </h1>
             <div className={styles.icons}>
               {!empty && (
                 <IconButton label={uk.home.search} onClick={() => setSearching(true)}>
@@ -245,7 +250,7 @@ export function Home() {
       {empty ? (
         <section className={styles.empty}>
           <EmptyIllustration />
-          <h1 className={styles.title}>{uk.home.emptyTitle}</h1>
+          <h2 className={styles.title}>{uk.home.emptyTitle}</h2>
           <p className={styles.text}>{uk.home.emptyText}</p>
           <button type="button" className={styles.primary} onClick={() => navigate('/add')}>
             {uk.home.emptyAction}

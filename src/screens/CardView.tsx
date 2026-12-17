@@ -131,7 +131,7 @@ export function CardView({ id }: { id: string }) {
       </header>
 
       <CardFace color={card.color} coverImageId={card.coverImageId} className={styles.face}>
-        <span className={styles.name}>{card.name}</span>
+        <h1 className={styles.name}>{card.name}</h1>
         <small className={styles.digits}>•••• {lastDigits(card)}</small>
       </CardFace>
 
@@ -152,7 +152,7 @@ export function CardView({ id }: { id: string }) {
       <button
         type="button"
         className={hasBarcode ? styles.number : styles.numberBig}
-        aria-label={`${uk.card.copyNumber}: ${shownNumber}`}
+        aria-label={`${groupNumber(shownNumber)}. ${uk.card.copyNumber}`}
         onClick={() => void copyNumber()}
       >
         {groupNumber(shownNumber)}

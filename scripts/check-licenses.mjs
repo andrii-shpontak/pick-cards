@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { OUTPUT, buildLicenseText } from './third-party-licenses.mjs';
 
 const ALLOWED = new Set([
   'MIT',
@@ -51,5 +52,10 @@ for (const [license, count] of [...counts].sort((a, b) => b[1] - a[1])) {
 if (offenders.length > 0) {
   console.error('\nDisallowed or unknown licenses found:');
   for (const line of offenders) console.error(`  ${line}`);
+  process.exit(1);
+}
+
+if (!existsSync(OUTPUT) || readFileSync(OUTPUT, 'utf-8') !== buildLicenseText()) {
+  console.error('\nTHIRD_PARTY_LICENSES.txt is out of date. Run: npm run licenses:generate');
   process.exit(1);
 }

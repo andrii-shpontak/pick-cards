@@ -36,20 +36,34 @@ const cspPlugin = (): Plugin => ({
   },
 });
 
+const licensesPlugin = (): Plugin => ({
+  name: 'emit-third-party-licenses',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'THIRD_PARTY_LICENSES.txt',
+      source: readFileSync('./THIRD_PARTY_LICENSES.txt', 'utf-8'),
+    });
+  },
+});
+
 export default defineConfig({
   base: '/pick-cards/',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
     cspPlugin(),
+    licensesPlugin(),
     VitePWA({
       strategies: 'generateSW',
       registerType: 'prompt',
       injectRegister: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,wasm}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,wasm,txt}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/\.txt$/],
       },
       manifest: {
         name: 'Pick Cards',
