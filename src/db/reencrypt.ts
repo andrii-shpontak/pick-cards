@@ -1,4 +1,5 @@
 import type { Settings } from '../model/types';
+import { writeAtomically } from './atomic';
 import { SETTINGS_KEY, getDb } from './db';
 import {
   isEncryptedCard,
@@ -25,27 +26,15 @@ export async function reencryptAll(
     rawCovers.map(async (record) => encodeCover(await decodeCover(record, oldKey), newKey)),
   );
 
-  const tx = db.transaction(['cards', 'covers', 'settings'], 'readwrite');
-  tx.done.catch(() => undefined);
-  try {
+  await writeAtomically(['cards', 'covers', 'settings'], (tx, track) => {
     const cardStore = tx.objectStore('cards');
     const coverStore = tx.objectStore('covers');
-    cardStore.clear().catch(() => undefined);
-    coverStore.clear().catch(() => undefined);
-    for (const record of cards) cardStore.put(record).catch(() => undefined);
-    for (const record of covers) coverStore.put(record).catch(() => undefined);
-    tx.objectStore('settings')
-      .put(settings, SETTINGS_KEY)
-      .catch(() => undefined);
-    await tx.done;
-  } catch (error) {
-    try {
-      tx.abort();
-    } catch {
-      // Already aborted.
-    }
-    throw error;
-  }
+    track(cardStore.clear());
+    track(coverStore.clear());
+    for (const record of cards) track(cardStore.put(record));
+    for (const record of covers) track(coverStore.put(record));
+    track(tx.objectStore('settings').put(settings, SETTINGS_KEY));
+  });
 }
 
 // Self-heal for records that ended up unencrypted in an encrypted store.
@@ -58,25 +47,9 @@ export async function encryptPlainRecords(key: CryptoKey): Promise<number> {
   if (count === 0) return 0;
   const cards = await Promise.all(plainCards.map((card) => encodeCard(card, key)));
   const covers = await Promise.all(plainCovers.map((cover) => encodeCover(cover, key)));
-  const tx = db.transaction(['cards', 'covers'], 'readwrite');
-  tx.done.catch(() => undefined);
-  try {
-    for (const record of cards)
-      tx.objectStore('cards')
-        .put(record)
-        .catch(() => undefined);
-    for (const record of covers)
-      tx.objectStore('covers')
-        .put(record)
-        .catch(() => undefined);
-    await tx.done;
-  } catch (error) {
-    try {
-      tx.abort();
-    } catch {
-      // Already aborted.
-    }
-    throw error;
-  }
+  await writeAtomically(['cards', 'covers'], (tx, track) => {
+    for (const record of cards) track(tx.objectStore('cards').put(record));
+    for (const record of covers) track(tx.objectStore('covers').put(record));
+  });
   return count;
 }

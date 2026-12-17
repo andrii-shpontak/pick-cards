@@ -1,6 +1,6 @@
 import type { Card, CoverImage } from '../model/types';
 import { activeKey } from '../crypto/session';
-import { getDb } from './db';
+import { writeAtomically } from './atomic';
 import { encodeCard, encodeCover } from './encrypted';
 
 export async function writeImport(
@@ -13,32 +13,12 @@ export async function writeImport(
     Promise.all(cards.map((card) => encodeCard(card, key))),
     Promise.all(covers.map((cover) => encodeCover(cover, key))),
   ]);
-  const tx = (await getDb()).transaction(['cards', 'covers'], 'readwrite');
-  tx.done.catch(() => undefined);
-  try {
+  await writeAtomically(['cards', 'covers'], (tx, track) => {
     if (replace) {
-      tx.objectStore('cards')
-        .clear()
-        .catch(() => undefined);
-      tx.objectStore('covers')
-        .clear()
-        .catch(() => undefined);
+      track(tx.objectStore('cards').clear());
+      track(tx.objectStore('covers').clear());
     }
-    for (const cover of coverRecords)
-      tx.objectStore('covers')
-        .put(cover)
-        .catch(() => undefined);
-    for (const card of cardRecords)
-      tx.objectStore('cards')
-        .put(card)
-        .catch(() => undefined);
-    await tx.done;
-  } catch (error) {
-    try {
-      tx.abort();
-    } catch {
-      // Already aborted.
-    }
-    throw error;
-  }
+    for (const cover of coverRecords) track(tx.objectStore('covers').put(cover));
+    for (const card of cardRecords) track(tx.objectStore('cards').put(card));
+  });
 }

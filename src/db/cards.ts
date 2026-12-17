@@ -1,5 +1,6 @@
 import type { Card } from '../model/types';
 import { activeKey } from '../crypto/session';
+import { writeAtomically } from './atomic';
 import { getDb } from './db';
 import { decodeCard, encodeCard } from './encrypted';
 
@@ -16,23 +17,10 @@ export async function putCard(card: Card): Promise<void> {
 
 export async function putCards(cards: readonly Card[]): Promise<void> {
   const key = activeKey();
-  // Encrypt first: awaiting anything but IndexedDB requests would auto-commit the transaction.
   const records = await Promise.all(cards.map((card) => encodeCard(card, key)));
-  const tx = (await getDb()).transaction('cards', 'readwrite');
-  // put() throws synchronously on an invalid key, before the transaction can abort itself,
-  // so abort by hand; failures are reported once, through the rethrown error.
-  tx.done.catch(() => undefined);
-  try {
-    for (const record of records) tx.store.put(record).catch(() => undefined);
-    await tx.done;
-  } catch (error) {
-    try {
-      tx.abort();
-    } catch {
-      // Already aborted.
-    }
-    throw error;
-  }
+  await writeAtomically(['cards'], (tx, track) => {
+    for (const record of records) track(tx.objectStore('cards').put(record));
+  });
 }
 
 export async function deleteCard(id: string): Promise<void> {

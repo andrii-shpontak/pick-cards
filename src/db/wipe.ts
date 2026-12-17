@@ -1,20 +1,8 @@
-import { getDb } from './db';
+import { writeAtomically } from './atomic';
 
 export async function wipeAll(): Promise<void> {
-  const tx = (await getDb()).transaction(['cards', 'covers', 'settings'], 'readwrite');
-  tx.done.catch(() => undefined);
-  try {
+  await writeAtomically(['cards', 'covers', 'settings'], (tx, track) => {
     for (const name of ['cards', 'covers', 'settings'] as const)
-      tx.objectStore(name)
-        .clear()
-        .catch(() => undefined);
-    await tx.done;
-  } catch (error) {
-    try {
-      tx.abort();
-    } catch {
-      // Already aborted.
-    }
-    throw error;
-  }
+      track(tx.objectStore(name).clear());
+  });
 }
