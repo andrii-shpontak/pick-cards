@@ -5,7 +5,7 @@ import { exportBackup, getAppState, updateSettings } from '../state/store';
 import { encryptBackup } from './encrypted';
 import type { Backup, EncryptedBackup } from './format';
 
-export function backupFileName(date: Date = new Date()): string {
+function backupFileName(date: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `pick-cards-backup-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
 }

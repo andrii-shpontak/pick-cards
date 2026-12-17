@@ -9,7 +9,3 @@ export async function getSettings(): Promise<Settings> {
 export async function putSettings(settings: Settings): Promise<void> {
   await (await getDb()).put('settings', settings, SETTINGS_KEY);
 }
-
-export async function clearSettings(): Promise<void> {
-  await (await getDb()).delete('settings', SETTINGS_KEY);
-}

@@ -3,7 +3,7 @@ import { decryptBytes, encryptBytes } from './aes';
 import { base64ToBytes, bytesToBase64, constantTimeEqual, randomBytes } from './bytes';
 import { ENCRYPT_ITERATIONS, IV_BYTES, LOCK_ITERATIONS, SALT_BYTES } from './constants';
 
-export const DEFAULT_AUTO_LOCK_SECONDS = 60;
+const DEFAULT_AUTO_LOCK_SECONDS = 60;
 
 const VERIFIER_PLAINTEXT = 'pick-cards:pin-check:v1';
 const THROTTLE_FREE_FAILURES = 5;
@@ -38,7 +38,7 @@ function pbkdf2(salt: Uint8Array<ArrayBuffer>, iterations: number) {
   return { name: 'PBKDF2', hash: 'SHA-256', salt, iterations } as const;
 }
 
-export async function deriveVerifier(
+async function deriveVerifier(
   pin: string,
   salt: Uint8Array<ArrayBuffer>,
   iterations: number,

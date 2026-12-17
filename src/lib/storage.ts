@@ -2,7 +2,7 @@ import { uk } from '../i18n/uk';
 
 export type PersistResult = 'granted' | 'denied' | 'unsupported';
 
-export function isPersistSupported(): boolean {
+function isPersistSupported(): boolean {
   return typeof navigator.storage?.persist === 'function';
 }
 
