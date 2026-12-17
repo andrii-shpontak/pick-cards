@@ -1,10 +1,16 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { writeImport } from '../db/backup';
-import { deleteCard as dbDeleteCard, getAllCards, putCard, putCards } from '../db/cards';
-import { deleteCover, getAllCovers, getCover, putCover } from '../db/covers';
+import {
+  clearCards,
+  deleteCard as dbDeleteCard,
+  getAllCards,
+  putCard,
+  putCards,
+} from '../db/cards';
+import { clearCovers, deleteCover, getAllCovers, getCover, putCover } from '../db/covers';
 import { blobToDataUrl, dataUrlToBlob } from '../backup/blob';
 import { buildBackup, planImport, type Backup, type BackupCover } from '../backup/format';
-import { getSettings, putSettings } from '../db/settings';
+import { clearSettings, getSettings, putSettings } from '../db/settings';
 import { uk } from '../i18n/uk';
 import { showToast } from '../components/toastStore';
 import { pushRecentColor } from '../lib/color';
@@ -166,6 +172,13 @@ export async function updateSettings(patch: Partial<Settings>): Promise<void> {
   const next = { ...state.settings, ...patch };
   setState({ settings: next });
   await persist(() => putSettings(next));
+}
+
+export async function deleteAllData(): Promise<void> {
+  await writes;
+  await Promise.all([clearCards(), clearCovers(), clearSettings()]);
+  resetStore();
+  await loadApp();
 }
 
 export async function rememberColor(color: string): Promise<void> {

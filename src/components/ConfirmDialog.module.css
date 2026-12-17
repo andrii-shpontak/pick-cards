@@ -60,3 +60,29 @@
     opacity: 0;
   }
 }
+
+.field {
+  width: 100%;
+  min-height: var(--tap);
+  margin-bottom: 16px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.danger {
+  flex: 1;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border-radius: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: #c62828;
+}
+
+.danger:disabled {
+  opacity: 0.4;
+}

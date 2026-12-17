@@ -1,5 +1,6 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { uk } from '../i18n/uk';
+import { rememberRegistration } from '../lib/updates';
 import { Toast } from './Toast';
 import styles from './Toast.module.css';
 
@@ -7,7 +8,9 @@ export function UpdateToast() {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    onRegisteredSW: (_url, registration) => rememberRegistration(registration),
+  });
 
   if (!needRefresh) return null;
   return (

@@ -294,6 +294,8 @@
 }
 
 .bannerAction {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--tap);
   padding: 0 8px;
   font-weight: 600;
