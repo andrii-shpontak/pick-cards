@@ -1,83 +1,72 @@
-# Пік · Pick Cards
+# Pik · Pick Cards
 
-Проста офлайн-PWA для карток лояльності, бонусних і дисконтних карток. Відкрив на касі — показав штрихкод — «пік».
+A simple offline app for loyalty, bonus and discount cards. Open it at the checkout, show the barcode, and you're done.
 
-> Статус: **v1.0**. Застосунок готовий до використання: https://andrii-shpontak.github.io/pick-cards/. Хід робіт — у [плані](docs/PLAN.md).
+**Open the app:** https://andrii-shpontak.github.io/pick-cards/
 
-## Задумка
+## Why
 
-У гаманці купа пластику, а в телефоні — застосунки-гаманці з акаунтами, рекламою і даними на чужих серверах. «Пік» робить одну річ і робить її просто:
+Wallets fill up with plastic, and wallet apps want an account, show ads and keep your data on someone else's server. Pik does one thing and keeps it simple:
 
-- зберігає твої картки **тільки на твоєму телефоні**;
-- працює **без інтернету** після першого відкриття;
-- **без реєстрації, без реклами, без аналітики** — жодних мережевих запитів з твоїми даними;
-- встановлюється з браузера на головний екран (Android і iPhone), без магазинів застосунків;
-- інтерфейс повністю українською.
+- your cards stay **only on your phone**;
+- it works **offline** after the first visit;
+- **no sign-up, no ads, no analytics**, and no network requests carrying your data;
+- you install it from the browser to the home screen on Android and iPhone, with no app store;
+- the interface is in **English and Ukrainian**. It follows your phone's language, and you can switch it in Settings.
 
-Типовий користувач має 2–10 карток, тому головне — швидко знайти потрібну і показати код на касі.
+## Features
 
-## Що вміє (v1.0)
+- Add a card by scanning it with the camera, reading the code from a photo, or typing the number. The barcode format is detected automatically.
+- All common barcode formats: EAN-13/8, UPC, Code 128/39/93, Codabar, ITF, QR code, PDF417, Aztec and DataMatrix, or just a number with no code.
+- Home screen with favorites as tiles and a list of all cards. Search works by name or number, in Latin or Cyrillic letters. Reorder cards by dragging or with up and down buttons.
+- Two card views: a compact one, and a **checkout mode** with a black code on white, full screen, with the screen kept awake.
+- A colour for every card and an optional cover photo with cropping.
+- Backup to a file and restore from it, encrypted if you use encryption.
+- Share a card with a link or a QR code. The card travels inside the link, with no server. You can share the app itself the same way.
+- An optional PIN: a simple lock with auto-lock, or full encryption of your cards (AES-GCM, with the key kept only in memory).
+- Light and dark themes and a short intro for new users.
 
-- Додати картку: сканування камерою, розпізнавання з фото або ввід вручну. Формат коду визначається автоматично.
-- Штрихкоди всіх поширених форматів: EAN-13/8, UPC, Code 128/39/93, Codabar, ITF, QR-код, PDF417, Aztec, DataMatrix — або просто номер без коду.
-- Головний екран: «Обрані» плитками і список усіх карток, пошук за назвою чи номером (кирилицею й латинкою), зміна порядку перетягуванням.
-- Перегляд картки у два рівні: компактний і **касовий режим** — чорний код на білому, на весь екран, екран не гасне.
-- Свій колір картки (повноцінна палітра) і власна обкладинка з фото з кадруванням.
-- Резервна копія у файл і відновлення з нього, у тому числі зашифрована.
-- «Поділитись» карткою через посилання або QR-код — дані йдуть у самому посиланні, без сервера. Так само можна поділитись самим застосунком.
-- Необовʼязковий пін-код: просто замок із автоблокуванням або повне шифрування карток (AES-GCM, ключ лише в памʼяті).
-- Світла і темна теми, інтро для нових користувачів.
+## Install
 
-## Як встановити
+Open https://andrii-shpontak.github.io/pick-cards/ in your phone's browser.
 
-Відкрий https://andrii-shpontak.github.io/pick-cards/ у браузері телефона.
+**Android (Chrome):** menu ⋮ → "Add to Home screen" or "Install app". The icon appears with your other apps.
 
-**Android (Chrome):** меню ⋮ → «Додати на головний екран» або «Встановити застосунок». Іконка зʼявиться серед інших застосунків.
+**iPhone / iPad (Safari):** Share button → "Add to Home Screen". This matters on iOS: Safari may delete a website's data if you don't open it for a while, but it doesn't do that to an app added to the Home Screen. Use Safari for this on iOS.
 
-**iPhone / iPad (Safari):** кнопка «Поділитися» → «На початковий екран». Це важливо: у вкладці Safari може стерти дані сайту, якщо довго його не відкривати, а встановлений на початковий екран застосунок так не робить. На iOS варто користуватись саме Safari.
+After the first visit the app works offline. Still, make a backup in Settings now and then: if the browser data is cleared, the cards are gone.
 
-Після першого відкриття застосунок працює без інтернету. Все одно іноді роби резервну копію в налаштуваннях: якщо очистити дані браузера, картки зникнуть.
+## Run locally
 
-## Як запустити локально
-
-Потрібен Node.js 22 або новіший.
+You need Node.js 22 or newer.
 
 ```bash
 npm ci
-npm run dev        # сервер розробки
-npm test           # тести
-npm run build      # збірка у dist/
-npm run preview    # перегляд збірки (http://localhost:4173/pick-cards/)
+npm run dev        # development server
+npm test           # tests
+npm run build      # production build into dist/
+npm run preview    # serve the build at http://localhost:4173/pick-cards/
 ```
 
-Корисно ще: `npm run lint`, `npm run check:licenses`, `npm run licenses:generate` (перегенерувати `THIRD_PARTY_LICENSES.txt` після зміни залежностей).
+Also useful: `npm run lint`, `npm run check:licenses`, and `npm run licenses:generate` to regenerate `THIRD_PARTY_LICENSES.txt` after changing dependencies.
 
-## Приватність
+## Privacy
 
-- Усі дані лежать лише на пристрої (IndexedDB у браузері). Сервера немає.
-- Застосунок не робить жодних мережевих запитів, окрім завантаження самого себе з GitHub Pages. Без CDN, сторонніх шрифтів і аналітики — це гарантує Content Security Policy.
-- Персональні дані не збираються і нікуди не передаються.
-- Якщо очистити дані браузера або змінити телефон — картки зникнуть. Тому в застосунку є резервна копія у файл.
+- All data stays on the device, in the browser's IndexedDB. There is no server.
+- The app makes no network requests except loading itself from GitHub Pages. There are no CDNs, web fonts or analytics, and the Content Security Policy blocks anything else.
+- No personal data is collected or sent anywhere.
+- Clearing the browser data or switching phones removes the cards. That is what the backup file is for.
 
-## Документи
+## Stack
 
-| Файл | Що там |
-| --- | --- |
-| [SPEC.md](SPEC.md) | Технічне завдання — джерело правди |
-| [docs/PLAN.md](docs/PLAN.md) | План робіт по кроках і стан кожного кроку |
-| [design/mockup.html](design/mockup.html) | Статичний макет ключових екранів (світла і темна тема) |
-| [CLAUDE.md](CLAUDE.md) | Правила для AI-асистента, з яким пишеться код |
+Vite · React · TypeScript (strict) · vite-plugin-pwa (Workbox) · IndexedDB (`idb`) · `bwip-js` for barcodes · `BarcodeDetector`, or a zxing-wasm polyfill, for scanning · `@dnd-kit` for dragging · Web Crypto API. Hosted on GitHub Pages.
 
-## Стек
+Third-party licenses are listed in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
 
-Vite · React · TypeScript (strict) · vite-plugin-pwa (Workbox) · IndexedDB (`idb`) · `bwip-js` для штрихкодів · `BarcodeDetector` або поліфіл на zxing-wasm для сканування · `@dnd-kit` для перетягування · Web Crypto API. Хостинг — GitHub Pages.
+## Disclaimer
 
-Ліцензії сторонніх бібліотек — у [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
+Pik is a personal, non-commercial project. It is not affiliated with any store or retail chain; store names are used only to label your cards. The app is provided "as is", without any warranty.
 
-## Застереження
-
-«Пік» — особистий некомерційний проєкт. Він не повʼязаний з жодним магазином чи мережею; назви магазинів використовуються лише як підписи карток. Застосунок надається «як є», без жодних гарантій.
-
-## Ліцензія
+## License
 
 [MIT](LICENSE)
