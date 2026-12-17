@@ -1,4 +1,12 @@
-import { useId, useMemo, useState, type KeyboardEvent } from 'react';
+import {
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type Ref,
+} from 'react';
 import {
   checksumStatus,
   FORMAT_OPTIONS,
@@ -10,12 +18,13 @@ import { CardFace } from '../components/CardFace';
 import { ColorField } from '../components/ColorField';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { IconButton } from '../components/IconButton';
-import { CloseIcon } from '../components/icons';
+import { CameraIcon, CloseIcon, ImageIcon, KeyboardIcon } from '../components/icons';
 import { suggestStores } from '../data/stores';
 import { uk } from '../i18n/uk';
 import { PRESET_COLORS } from '../lib/palette';
 import type { BarcodeFormat, Card } from '../model/types';
 import { navigate } from '../router';
+import { takeScanDraft, type ScanDraft } from '../state/scanDraft';
 import { addCard } from '../state/store';
 import styles from './CardForm.module.css';
 
@@ -33,19 +42,27 @@ interface FormValues {
   format: BarcodeFormat | null;
 }
 
-function valuesOf(initial: Card | undefined): FormValues {
+function valuesOf(initial: Card | undefined, draft: ScanDraft | null = null): FormValues {
   return {
     name: initial?.name ?? '',
-    number: initial?.number ?? '',
+    number: initial?.number ?? draft?.number ?? '',
     displayNumber: initial?.displayNumber ?? '',
     color: initial?.color ?? PRESET_COLORS[0] ?? '#E63946',
     note: initial?.note ?? '',
     favorite: initial?.favorite ?? false,
-    format: initial?.format ?? null,
+    format: initial?.format ?? draft?.format ?? null,
   };
 }
 
-function NameField({ value, onChange }: { value: string; onChange: (name: string) => void }) {
+function NameField({
+  value,
+  onChange,
+  inputRef,
+}: {
+  value: string;
+  onChange: (name: string) => void;
+  inputRef: Ref<HTMLInputElement>;
+}) {
   const inputId = useId();
   const listId = useId();
   const [focused, setFocused] = useState(false);
@@ -88,6 +105,7 @@ function NameField({ value, onChange }: { value: string; onChange: (name: string
         {uk.form.name}
       </label>
       <input
+        ref={inputRef}
         id={inputId}
         className={styles.input}
         type="text"
@@ -134,7 +152,7 @@ function NameField({ value, onChange }: { value: string; onChange: (name: string
 }
 
 export function CardForm({ initial }: CardFormProps) {
-  const [initialValues] = useState(() => valuesOf(initial));
+  const [initialValues] = useState(() => valuesOf(initial, initial ? null : takeScanDraft()));
   const [values, setValues] = useState(initialValues);
   const [saving, setSaving] = useState(false);
   const [confirmingExit, setConfirmingExit] = useState(false);
@@ -142,6 +160,9 @@ export function CardForm({ initial }: CardFormProps) {
   const noteId = useId();
   const formatId = useId();
   const displayId = useId();
+  const nameRef = useRef<HTMLInputElement>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState(false);
 
   const format = values.format ?? guessFormat(values.number);
   const checksum = checksumStatus(values.number, format);
@@ -176,6 +197,20 @@ export function CardForm({ initial }: CardFormProps) {
     navigate(`/card/${encodeURIComponent(card.id)}`, { replace: true });
   }
 
+  async function handlePhoto(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || reading) return;
+    setReading(true);
+    try {
+      const { readPhoto } = await import('../barcode/scan/photo');
+      const result = await readPhoto(file);
+      if (result) setValues((current) => ({ ...current, ...result }));
+    } finally {
+      setReading(false);
+    }
+  }
+
   const previewDigits = (values.displayNumber.trim() || values.number)
     .replace(/\s+/g, '')
     .slice(-4);
@@ -206,7 +241,41 @@ export function CardForm({ initial }: CardFormProps) {
         </CardFace>
       </div>
 
-      <NameField value={values.name} onChange={(name) => set('name', name)} />
+      {initial ? null : (
+        <div className={styles.methods} role="group" aria-label={uk.form.methods}>
+          <button
+            type="button"
+            className={styles.method}
+            onClick={() => navigate('/scan', { replace: true })}
+          >
+            <CameraIcon />
+            {uk.form.methodScan}
+          </button>
+          <button
+            type="button"
+            className={styles.method}
+            disabled={reading}
+            onClick={() => photoRef.current?.click()}
+          >
+            <ImageIcon />
+            {uk.form.methodPhoto}
+          </button>
+          <button type="button" className={styles.method} onClick={() => nameRef.current?.focus()}>
+            <KeyboardIcon />
+            {uk.form.methodManual}
+          </button>
+          <input
+            ref={photoRef}
+            type="file"
+            accept="image/*"
+            hidden
+            data-testid="photo-input"
+            onChange={(event) => void handlePhoto(event)}
+          />
+        </div>
+      )}
+
+      <NameField value={values.name} onChange={(name) => set('name', name)} inputRef={nameRef} />
 
       <div className={styles.field}>
         <label htmlFor={numberId} className={styles.label}>
