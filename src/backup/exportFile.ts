@@ -1,6 +1,9 @@
 import { uk } from '../i18n/uk';
 import { showToast } from '../components/toastStore';
-import { exportBackup, updateSettings } from '../state/store';
+import { activeKey } from '../crypto/session';
+import { exportBackup, getAppState, updateSettings } from '../state/store';
+import { encryptBackup } from './encrypted';
+import type { Backup, EncryptedBackup } from './format';
 
 export function backupFileName(date: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -39,7 +42,14 @@ async function deliver(file: File): Promise<boolean> {
 export async function exportToFile(): Promise<void> {
   try {
     const backup = await exportBackup();
-    const file = new File([JSON.stringify(backup)], backupFileName(), {
+    const { pinLock } = getAppState().settings;
+    let payload: Backup | EncryptedBackup = backup;
+    if (pinLock?.mode === 'encrypt') {
+      const key = activeKey();
+      if (!key) throw new Error('Cannot export while locked');
+      payload = await encryptBackup(backup, key, pinLock);
+    }
+    const file = new File([JSON.stringify(payload)], backupFileName(), {
       type: 'application/json',
     });
     if (!(await deliver(file))) return;

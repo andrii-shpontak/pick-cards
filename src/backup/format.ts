@@ -3,6 +3,7 @@ import {
   isHexColor,
   isNumber,
   isObject,
+  type Json,
   isString,
   optional,
 } from '../lib/validate';
@@ -26,10 +27,25 @@ export interface Backup {
   covers: BackupCover[];
 }
 
-export type BackupErrorKind =
-  'not-json' | 'not-pick-cards' | 'unsupported-version' | 'invalid' | 'encrypted-unsupported';
+export type BackupErrorKind = 'not-json' | 'not-pick-cards' | 'unsupported-version' | 'invalid';
 
-export type ParseResult = { ok: true; backup: Backup } | { ok: false; error: BackupErrorKind };
+export const BACKUP_KDF_NAME = 'PBKDF2-SHA256';
+const MAX_KDF_ITERATIONS = 10_000_000;
+
+export interface EncryptedBackup {
+  app: typeof BACKUP_APP;
+  version: typeof BACKUP_VERSION;
+  exportedAt: string;
+  encrypted: true;
+  kdf: { name: typeof BACKUP_KDF_NAME; salt: string; iterations: number };
+  iv: string;
+  data: string;
+}
+
+export type ParseResult =
+  | { ok: true; backup: Backup }
+  | { ok: true; encrypted: EncryptedBackup }
+  | { ok: false; error: BackupErrorKind };
 
 export function buildBackup(
   cards: readonly Card[],
@@ -46,7 +62,7 @@ export function buildBackup(
   };
 }
 
-function parseCard(value: unknown): Card | null {
+export function parseCard(value: unknown): Card | null {
   if (!isObject(value)) return null;
   const { id, name, number, displayNumber, format, color, coverImageId, note } = value;
   const { favorite, order, createdAt, updatedAt, lastUsedAt } = value;
@@ -107,23 +123,56 @@ export function parseBackup(text: string): ParseResult {
   if (!isObject(raw) || raw.app !== BACKUP_APP) return { ok: false, error: 'not-pick-cards' };
   if (!isNumber(raw.version)) return { ok: false, error: 'invalid' };
   if (raw.version !== BACKUP_VERSION) return { ok: false, error: 'unsupported-version' };
-  if (raw.encrypted === true) return { ok: false, error: 'encrypted-unsupported' };
-  if (raw.encrypted !== false || !isString(raw.exportedAt)) return { ok: false, error: 'invalid' };
-  if (!Array.isArray(raw.cards) || !Array.isArray(raw.covers))
-    return { ok: false, error: 'invalid' };
-  const cards = parseAll(raw.cards, parseCard, (c) => c.id);
-  const covers = parseAll(raw.covers, parseCover, (c) => c.id);
-  if (!cards || !covers) return { ok: false, error: 'invalid' };
+  if (!isString(raw.exportedAt)) return { ok: false, error: 'invalid' };
+  if (raw.encrypted === true) {
+    const encrypted = parseEnvelope(raw, raw.exportedAt);
+    return encrypted ? { ok: true, encrypted } : { ok: false, error: 'invalid' };
+  }
+  if (raw.encrypted !== false) return { ok: false, error: 'invalid' };
+  const backup = parsePayload(raw.cards, raw.covers, raw.exportedAt);
+  return backup ? { ok: true, backup } : { ok: false, error: 'invalid' };
+}
+
+export function parsePayload(cards: unknown, covers: unknown, exportedAt: string): Backup | null {
+  if (!Array.isArray(cards) || !Array.isArray(covers)) return null;
+  const parsedCards = parseAll(cards, parseCard, (c) => c.id);
+  const parsedCovers = parseAll(covers, parseCover, (c) => c.id);
+  if (!parsedCards || !parsedCovers) return null;
   return {
-    ok: true,
-    backup: {
-      app: BACKUP_APP,
-      version: BACKUP_VERSION,
-      exportedAt: raw.exportedAt,
-      encrypted: false,
-      cards,
-      covers,
-    },
+    app: BACKUP_APP,
+    version: BACKUP_VERSION,
+    exportedAt,
+    encrypted: false,
+    cards: parsedCards,
+    covers: parsedCovers,
+  };
+}
+
+function isBase64(value: unknown): value is string {
+  if (!isString(value) || value === '') return false;
+  try {
+    atob(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function parseEnvelope(raw: Json, exportedAt: string): EncryptedBackup | null {
+  const { kdf, iv, data } = raw;
+  if (!isObject(kdf) || !isBase64(iv) || !isBase64(data)) return null;
+  const { name, salt, iterations } = kdf;
+  if (name !== BACKUP_KDF_NAME || !isBase64(salt)) return null;
+  if (!isNumber(iterations) || !Number.isInteger(iterations)) return null;
+  if (iterations < 1 || iterations > MAX_KDF_ITERATIONS) return null;
+  return {
+    app: BACKUP_APP,
+    version: BACKUP_VERSION,
+    exportedAt,
+    encrypted: true,
+    kdf: { name, salt, iterations },
+    iv,
+    data,
   };
 }
 

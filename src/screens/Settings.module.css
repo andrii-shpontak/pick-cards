@@ -138,3 +138,34 @@
 .row + .action {
   border-top: 1px solid var(--line);
 }
+
+.switchRow {
+  justify-content: space-between;
+}
+
+.switchOn,
+.switchOff {
+  display: flex;
+  align-items: center;
+  width: 46px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 14px;
+  transition: background-color 150ms ease;
+}
+
+.switchOff {
+  background: var(--muted);
+}
+
+.switchOn {
+  background: var(--accent);
+  justify-content: flex-end;
+}
+
+.switchKnob {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+}

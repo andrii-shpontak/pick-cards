@@ -70,3 +70,10 @@ export function useCoverUrl(coverImageId: string | undefined): string | null {
     coverImageId ? (cache.get(coverImageId)?.url ?? null) : null,
   );
 }
+
+export function clearCoverCache(): void {
+  for (const entry of cache.values()) {
+    if (entry.url) URL.revokeObjectURL(entry.url);
+  }
+  cache.clear();
+}

@@ -10,6 +10,21 @@ const valid = () =>
     ),
   );
 
+const envelopeKdf = () => ({
+  name: 'PBKDF2-SHA256',
+  salt: 'AAAAAAAAAAAAAAAAAAAAAA==',
+  iterations: 1000,
+});
+const envelope = () => ({
+  app: 'pick-cards',
+  version: 1,
+  exportedAt: '2026-12-17T00:00:00.000Z',
+  encrypted: true,
+  kdf: envelopeKdf(),
+  iv: 'AAAAAAAAAAAAAAAA',
+  data: 'AAAA',
+});
+
 function mutate(change: (raw: Record<string, unknown>) => void): string {
   const raw = JSON.parse(valid()) as Record<string, unknown>;
   change(raw);
@@ -24,7 +39,7 @@ describe('parseBackup', () => {
   it('accepts a valid file and keeps every field', () => {
     const result = parseBackup(valid());
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok || !('backup' in result)) throw new Error('not a plain backup');
     expect(result.backup.cards[0]).toMatchObject({
       id: 'a',
       coverImageId: 'c1',
@@ -51,11 +66,30 @@ describe('parseBackup', () => {
     });
   });
 
-  it('reports encrypted-unsupported', () => {
-    expect(parseBackup(mutate((r) => (r.encrypted = true)))).toEqual({
-      ok: false,
-      error: 'encrypted-unsupported',
-    });
+  it('accepts an encrypted envelope', () => {
+    const result = parseBackup(JSON.stringify(envelope()));
+    expect(result).toEqual({ ok: true, encrypted: envelope() });
+  });
+
+  it.each([
+    ['missing kdf', (r: Record<string, unknown>) => delete r.kdf],
+    ['unknown kdf name', (r: Record<string, unknown>) => (r.kdf = { ...envelopeKdf(), name: 'x' })],
+    ['bad salt', (r: Record<string, unknown>) => (r.kdf = { ...envelopeKdf(), salt: '***' })],
+    [
+      'zero iterations',
+      (r: Record<string, unknown>) => (r.kdf = { ...envelopeKdf(), iterations: 0 }),
+    ],
+    [
+      'absurd iterations',
+      (r: Record<string, unknown>) => (r.kdf = { ...envelopeKdf(), iterations: 1e12 }),
+    ],
+    ['bad iv', (r: Record<string, unknown>) => (r.iv = '!')],
+    ['empty data', (r: Record<string, unknown>) => (r.data = '')],
+    ['missing exportedAt', (r: Record<string, unknown>) => delete r.exportedAt],
+  ])('rejects an envelope with %s', (_, change) => {
+    const raw: Record<string, unknown> = { ...envelope() };
+    change(raw);
+    expect(parseBackup(JSON.stringify(raw))).toEqual({ ok: false, error: 'invalid' });
   });
 
   it.each([

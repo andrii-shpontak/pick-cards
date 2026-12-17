@@ -42,13 +42,20 @@ export interface PinLock {
   mode: 'lock' | 'encrypt';
   salt: string;
   verifier: string;
+  iterations: number;
   autoLockSeconds: number;
+}
+
+export interface PinThrottle {
+  failures: number;
+  lockedUntil: number;
 }
 
 export interface Settings {
   theme: ThemeSetting;
   onboardingDone: boolean;
   pinLock: PinLock | null;
+  pinThrottle?: PinThrottle;
   persistentStorageGranted?: boolean;
   lastBackupAt?: number;
   recentColors?: string[];

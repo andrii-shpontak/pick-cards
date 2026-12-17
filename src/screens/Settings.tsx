@@ -1,7 +1,16 @@
 import { useRef, useState, type ChangeEvent } from 'react';
+import { suppressAutoLockForPicker } from '../state/pickerSuppression';
 import { exportToFile } from '../backup/exportFile';
-import { parseBackup, planImport, type Backup, type BackupErrorKind } from '../backup/format';
+import { decryptBackup } from '../backup/encrypted';
+import {
+  parseBackup,
+  planImport,
+  type Backup,
+  type BackupErrorKind,
+  type EncryptedBackup,
+} from '../backup/format';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { PinDialog } from '../components/PinDialog';
 import { ImportPreviewDialog } from '../components/ImportPreviewDialog';
 import { showToast } from '../components/toastStore';
 import { IconButton } from '../components/IconButton';
@@ -14,6 +23,7 @@ import { importBackup, updateSettings, useAppState, useSettings } from '../state
 import { AboutSection } from './AboutSection';
 import { AppSection } from './AppSection';
 import { DeleteAllSection } from './DeleteAllSection';
+import { PinSection } from './PinSection';
 import { Section } from './SettingsSection';
 import { StorageSection } from './StorageSection';
 import styles from './Settings.module.css';
@@ -51,7 +61,6 @@ const ERROR_TEXT: Record<BackupErrorKind, string> = {
   'not-pick-cards': uk.backup.errorNotPickCards,
   'unsupported-version': uk.backup.errorUnsupportedVersion,
   invalid: uk.backup.errorInvalid,
-  'encrypted-unsupported': uk.backup.errorEncrypted,
 };
 
 const dateFormat = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'long' });
@@ -61,6 +70,7 @@ function BackupSection() {
   const { cards } = useAppState();
   const fileInput = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<Backup | null>(null);
+  const [encrypted, setEncrypted] = useState<EncryptedBackup | null>(null);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -78,8 +88,18 @@ function BackupSection() {
       return;
     }
     const result = parseBackup(text);
-    if (result.ok) setPending(result.backup);
-    else showToast(ERROR_TEXT[result.error], { durationMs: 7000 });
+    if (!result.ok) showToast(ERROR_TEXT[result.error], { durationMs: 7000 });
+    else if ('encrypted' in result) setEncrypted(result.encrypted);
+    else setPending(result.backup);
+  }
+
+  async function unlockBackup(pin: string): Promise<string | null> {
+    if (!encrypted) return null;
+    const result = await decryptBackup(encrypted, pin);
+    if (!result.ok) return result.error === 'wrong-pin' ? uk.pin.wrong : uk.backup.errorInvalid;
+    setEncrypted(null);
+    setPending(result.backup);
+    return null;
   }
 
   async function runImport(mode: 'merge' | 'replace'): Promise<void> {
@@ -121,7 +141,10 @@ function BackupSection() {
           type="button"
           className={styles.action}
           disabled={busy}
-          onClick={() => fileInput.current?.click()}
+          onClick={() => {
+            suppressAutoLockForPicker(fileInput.current);
+            fileInput.current?.click();
+          }}
         >
           {uk.backup.import}
         </button>
@@ -140,6 +163,15 @@ function BackupSection() {
               date: dateFormat.format(lastBackupAt).replace(/\s*р\.$/, ''),
             })}
       </p>
+      {encrypted && (
+        <PinDialog
+          title={uk.pin.importTitle}
+          text={uk.pin.importText}
+          busyLabel={uk.pin.decrypting}
+          onSubmit={unlockBackup}
+          onCancel={() => setEncrypted(null)}
+        />
+      )}
       {pending && preview && !confirmReplace && (
         <ImportPreviewDialog
           title={fillTemplate(uk.backup.previewTitle, { count: pending.cards.length })}
@@ -181,6 +213,7 @@ export function Settings() {
         <h1 className={styles.title}>{uk.settings.title}</h1>
       </header>
       <ThemeSection />
+      <PinSection />
       <BackupSection />
       <StorageSection />
       <AppSection />
