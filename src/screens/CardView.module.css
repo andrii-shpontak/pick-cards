@@ -1,0 +1,99 @@
+.page {
+  min-height: 100dvh;
+  padding-bottom: 32px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  padding: 12px 10px 10px;
+}
+
+.face {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.586;
+  margin: 6px 18px 16px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  font-weight: 800;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.digits {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.plate {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 0 18px;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.plate > * {
+  margin: 0 auto;
+  max-height: 160px;
+}
+
+.hint {
+  padding: 10px 18px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.number,
+.numberBig {
+  display: block;
+  width: calc(100% - 36px);
+  min-height: var(--tap);
+  margin: 0 18px;
+  font-family: ui-monospace, monospace;
+  text-align: center;
+  letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
+}
+
+.number {
+  font-size: 16px;
+}
+
+.numberBig {
+  padding: 24px 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.note {
+  margin: 12px 18px 0;
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.primary {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 12px;
+  font-weight: 700;
+  background: var(--accent);
+  color: #16161a;
+}
