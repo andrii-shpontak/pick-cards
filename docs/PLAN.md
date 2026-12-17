@@ -8,7 +8,7 @@
 
 - Публічний репозиторій, README з задумкою, ТЗ, макет, цей план, ліцензія MIT.
 
-## Крок 1 — Каркас і деплой ⬜
+## Крок 1 — Каркас і деплой ✅
 
 - Vite + React + TypeScript (strict), ESLint + Prettier, Vitest.
 - `vite-plugin-pwa`: маніфест (`/pick-cards/`, `uk`, standalone), precache, тост «Є оновлення» без тихого перезавантаження.
