@@ -1,4 +1,4 @@
-export type ThemeSetting = 'system' | 'light' | 'dark';
+import type { ThemeSetting } from '../model/types';
 
 const THEME_COLORS = { light: '#F5F5F7', dark: '#121214' } as const;
 
