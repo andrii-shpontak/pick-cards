@@ -1,10 +1,22 @@
 import { useEffect } from 'react';
 import { Home } from './screens/Home';
+import { Settings } from './screens/Settings';
+import { useRoute } from './router';
 import { ToastHost } from './components/ToastHost';
 import { UpdateToast } from './components/UpdateToast';
 import { uk } from './i18n/uk';
 import { setTheme } from './lib/theme';
 import { useAppState } from './state/store';
+
+function Routes() {
+  const { segments } = useRoute();
+  switch (segments[0]) {
+    case 'settings':
+      return <Settings />;
+    default:
+      return <Home />;
+  }
+}
 
 export function App() {
   const { status, settings } = useAppState();
@@ -18,7 +30,7 @@ export function App() {
 
   return (
     <>
-      <Home />
+      <Routes />
       <ToastHost />
       <UpdateToast />
     </>

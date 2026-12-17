@@ -1,0 +1,57 @@
+.settings {
+  min-height: 100dvh;
+  padding-bottom: 32px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 68px;
+  padding: 12px 10px 10px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.section {
+  padding: 8px 18px;
+}
+
+.sectionTitle {
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.segment,
+.segmentOn {
+  min-height: var(--tap);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+
+.segment {
+  color: var(--text);
+}
+
+.segmentOn {
+  background: var(--accent);
+  color: #16161a;
+}

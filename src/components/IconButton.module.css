@@ -1,0 +1,12 @@
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.button:hover {
+  color: var(--text);
+}
