@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { exportToFile } from '../backup/exportFile';
 import { CardAvatar, CardFace } from '../components/CardFace';
 import { IconButton } from '../components/IconButton';
 import {
@@ -12,12 +13,42 @@ import {
 import { uk } from '../i18n/uk';
 import { navigate } from '../router';
 import { filterCards, lastDigits, splitFavorites } from '../state/selectors';
-import { toggleFavorite, useCards } from '../state/store';
+import { toggleFavorite, useCards, useSettings } from '../state/store';
 import type { Card } from '../model/types';
 import styles from './Home.module.css';
 import { useLongPress } from './useLongPress';
 
 const ReorderView = lazy(() => import('./ReorderView'));
+
+const BACKUP_REMINDER_MS = 30 * 24 * 60 * 60 * 1000;
+
+let reminderDismissed = false;
+
+function BackupBanner() {
+  const { lastBackupAt } = useSettings();
+  const [dismissed, setDismissed] = useState(reminderDismissed);
+  const [now] = useState(() => Date.now());
+  if (dismissed || (lastBackupAt !== undefined && now - lastBackupAt < BACKUP_REMINDER_MS)) {
+    return null;
+  }
+  return (
+    <div className={styles.banner} role="status">
+      <span className={styles.bannerText}>{uk.backup.bannerText}</span>
+      <button type="button" className={styles.bannerAction} onClick={() => void exportToFile()}>
+        {uk.backup.bannerAction}
+      </button>
+      <IconButton
+        label={uk.backup.bannerClose}
+        onClick={() => {
+          reminderDismissed = true;
+          setDismissed(true);
+        }}
+      >
+        <CloseIcon size={20} />
+      </IconButton>
+    </div>
+  );
+}
 
 function openCard(id: string): void {
   navigate(`/card/${encodeURIComponent(id)}`);
@@ -181,6 +212,8 @@ export function Home() {
           </>
         )}
       </header>
+
+      {!empty && !reordering && !searching && <BackupBanner />}
 
       {empty ? (
         <section className={styles.empty}>
