@@ -10,3 +10,8 @@
 .button:hover {
   color: var(--text);
 }
+
+.button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

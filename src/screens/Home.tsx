@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { CardAvatar, CardFace } from '../components/CardFace';
 import { IconButton } from '../components/IconButton';
 import {
@@ -15,14 +15,23 @@ import { filterCards, lastDigits, splitFavorites } from '../state/selectors';
 import { toggleFavorite, useCards } from '../state/store';
 import type { Card } from '../model/types';
 import styles from './Home.module.css';
+import { useLongPress } from './useLongPress';
+
+const ReorderView = lazy(() => import('./ReorderView'));
 
 function openCard(id: string): void {
   navigate(`/card/${encodeURIComponent(id)}`);
 }
 
-function Tile({ card }: { card: Card }) {
+function Tile({ card, onLongPress }: { card: Card; onLongPress: () => void }) {
+  const press = useLongPress(onLongPress);
   return (
-    <button type="button" className={styles.tileButton} onClick={() => openCard(card.id)}>
+    <button
+      type="button"
+      className={styles.tileButton}
+      {...press}
+      onClick={(event) => press.onClick(event, () => openCard(card.id))}
+    >
       <CardFace color={card.color} coverImageId={card.coverImageId} className={styles.tile}>
         <span className={styles.tileStar}>
           <StarFilledIcon size={14} />
@@ -34,10 +43,16 @@ function Tile({ card }: { card: Card }) {
   );
 }
 
-function Row({ card }: { card: Card }) {
+function Row({ card, onLongPress }: { card: Card; onLongPress: () => void }) {
+  const press = useLongPress(onLongPress);
   return (
     <li className={styles.item}>
-      <button type="button" className={styles.itemMain} onClick={() => openCard(card.id)}>
+      <button
+        type="button"
+        className={styles.itemMain}
+        {...press}
+        onClick={(event) => press.onClick(event, () => openCard(card.id))}
+      >
         <CardAvatar name={card.name} color={card.color} coverImageId={card.coverImageId} />
         <span className={styles.itemText}>
           <span className={styles.itemName}>{card.name}</span>
@@ -91,6 +106,7 @@ export function Home() {
   const cards = useCards();
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
+  const [reordering, setReordering] = useState(false);
 
   const visible = useMemo(() => filterCards(cards, query), [cards, query]);
   const { tiles, rest } = useMemo(() => splitFavorites(visible), [visible]);
@@ -102,10 +118,33 @@ export function Home() {
 
   const empty = cards.length === 0;
 
+  function startReorder(): void {
+    closeSearch();
+    setReordering(true);
+  }
+
+  useEffect(() => {
+    if (!reordering) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) setReordering(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [reordering]);
+
   return (
     <main className={styles.home}>
       <header className={styles.top}>
-        {searching ? (
+        {reordering ? (
+          <>
+            <div className={styles.logo}>
+              П<b>і</b>к
+            </div>
+            <button type="button" className={styles.done} onClick={() => setReordering(false)}>
+              {uk.home.reorderDone}
+            </button>
+          </>
+        ) : searching ? (
           <div className={styles.searchBar}>
             <SearchIcon size={20} />
             <input
@@ -156,6 +195,10 @@ export function Home() {
         <p className={styles.noResults} role="status">
           {uk.home.searchEmpty}
         </p>
+      ) : reordering ? (
+        <Suspense fallback={null}>
+          <ReorderView />
+        </Suspense>
       ) : (
         <div className={styles.content}>
           {tiles.length > 0 && (
@@ -165,7 +208,7 @@ export function Home() {
               </h2>
               <div className={styles.grid}>
                 {tiles.map((card) => (
-                  <Tile key={card.id} card={card} />
+                  <Tile key={card.id} card={card} onLongPress={startReorder} />
                 ))}
               </div>
             </section>
@@ -176,10 +219,13 @@ export function Home() {
                 <h2 id="all-title" className={styles.sec}>
                   {uk.home.allCards}
                 </h2>
+                <button type="button" className={styles.reorderButton} onClick={startReorder}>
+                  {uk.home.reorder}
+                </button>
               </div>
               <ul className={styles.list}>
                 {rest.map((card) => (
-                  <Row key={card.id} card={card} />
+                  <Row key={card.id} card={card} onLongPress={startReorder} />
                 ))}
               </ul>
             </section>
@@ -187,7 +233,7 @@ export function Home() {
         </div>
       )}
 
-      {!empty && (
+      {!empty && !reordering && (
         <button
           type="button"
           className={styles.fab}
