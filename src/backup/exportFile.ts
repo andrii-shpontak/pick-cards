@@ -1,4 +1,4 @@
-import { uk } from '../i18n/uk';
+import { getT } from '../i18n';
 import { showToast } from '../components/toastStore';
 import { activeKey } from '../crypto/session';
 import { exportBackup, getAppState, updateSettings } from '../state/store';
@@ -54,9 +54,9 @@ export async function exportToFile(): Promise<void> {
     });
     if (!(await deliver(file))) return;
     await updateSettings({ lastBackupAt: Date.now() });
-    showToast(uk.backup.exported);
+    showToast(getT().backup.exported);
   } catch (error) {
     console.error('Failed to export backup', error);
-    showToast(uk.backup.exportFailed);
+    showToast(getT().backup.exportFailed);
   }
 }

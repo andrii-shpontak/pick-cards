@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const showToast = vi.hoisted(() => vi.fn());
 vi.mock('../components/toastStore', () => ({ showToast, dismissAllToasts: vi.fn() }));
 
+import { getLanguage, getT } from '../i18n';
+import { en } from '../i18n/en';
+import { uk } from '../i18n/uk';
 import { getAllCards } from '../db/cards';
 import { closeDb } from '../db/db';
 import { putCover, getCover } from '../db/covers';
@@ -117,5 +120,28 @@ describe('store actions', () => {
     expect(showToast).toHaveBeenCalledTimes(1);
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
+  });
+});
+
+describe('active language', () => {
+  it('switches the messages with the language setting', async () => {
+    await updateSettings({ language: 'en' });
+    expect(getLanguage()).toBe('en');
+    expect(getT().errors.saveFailed).toBe(en.errors.saveFailed);
+    await updateSettings({ language: 'uk' });
+    expect(getLanguage()).toBe('uk');
+    expect(getT().errors.saveFailed).toBe(uk.errors.saveFailed);
+  });
+
+  it('follows the browser language while the setting is automatic', async () => {
+    vi.stubGlobal('navigator', { languages: ['uk-UA'] });
+    try {
+      await updateSettings({ language: 'auto' });
+      expect(getLanguage()).toBe('uk');
+      vi.stubGlobal('navigator', { languages: ['ru-RU'] });
+      expect(getLanguage()).toBe('en');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

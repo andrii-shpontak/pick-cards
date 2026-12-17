@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import dialog from './ConfirmDialog.module.css';
 import styles from './ImportPreviewDialog.module.css';
 
@@ -20,6 +20,7 @@ export function ImportPreviewDialog({
   onReplace,
   onCancel,
 }: ImportPreviewDialogProps) {
+  const t = useT();
   const titleId = useId();
   const firstRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -69,10 +70,10 @@ export function ImportPreviewDialog({
           {canImport && (
             <>
               <button ref={firstRef} type="button" className={dialog.confirm} onClick={onMerge}>
-                {uk.backup.merge}
+                {t.backup.merge}
               </button>
               <button type="button" className={dialog.cancel} onClick={onReplace}>
-                {uk.backup.replace}
+                {t.backup.replace}
               </button>
             </>
           )}
@@ -82,7 +83,7 @@ export function ImportPreviewDialog({
             className={dialog.cancel}
             onClick={onCancel}
           >
-            {uk.backup.cancel}
+            {t.backup.cancel}
           </button>
         </div>
       </div>

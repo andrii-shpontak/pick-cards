@@ -9,7 +9,7 @@ import { Settings } from './screens/Settings';
 import { navigate, useRoute } from './router';
 import { ToastHost } from './components/ToastHost';
 import { UpdateToast } from './components/UpdateToast';
-import { uk } from './i18n/uk';
+import { useLanguage, useT } from './i18n';
 import { setTheme } from './lib/theme';
 import { useAutoLock } from './state/autoLock';
 import { resumeIfUnprotected, useAppState, useCard, useSettings } from './state/store';
@@ -58,11 +58,25 @@ function Routes() {
 }
 
 export function App() {
+  const t = useT();
+  const language = useLanguage();
   const { status, settings } = useAppState();
 
   useEffect(() => {
     setTheme(settings.theme);
   }, [settings.theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const appName = t.app.name;
+  useEffect(() => {
+    document.title = appName;
+    document
+      .querySelector('meta[name="apple-mobile-web-app-title"]')
+      ?.setAttribute('content', appName);
+  }, [appName]);
 
   useAutoLock();
 
@@ -73,7 +87,7 @@ export function App() {
 
   let body: ReactNode = <Routes />;
   if (status === 'loading') body = null;
-  else if (status === 'error') body = <main role="alert">{uk.errors.loadFailed}</main>;
+  else if (status === 'error') body = <main role="alert">{t.errors.loadFailed}</main>;
   else if (status === 'locked') body = <LockScreen />;
 
   return (

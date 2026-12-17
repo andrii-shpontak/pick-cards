@@ -1,3 +1,5 @@
+import type { LanguageSetting } from '../i18n/locale';
+
 export type BarcodeFormat =
   | 'ean13'
   | 'ean8'
@@ -53,6 +55,7 @@ export interface PinThrottle {
 
 export interface Settings {
   theme: ThemeSetting;
+  language?: LanguageSetting;
   onboardingDone: boolean;
   pinLock: PinLock | null;
   pinThrottle?: PinThrottle;

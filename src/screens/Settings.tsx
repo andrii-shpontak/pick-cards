@@ -15,10 +15,10 @@ import { ImportPreviewDialog } from '../components/ImportPreviewDialog';
 import { showToast } from '../components/toastStore';
 import { IconButton } from '../components/IconButton';
 import { BackIcon } from '../components/icons';
-import { uk } from '../i18n/uk';
+import { intlLocale, useLanguage, useT, type LanguageSetting } from '../i18n';
 import type { ThemeSetting } from '../model/types';
 import { fillTemplate } from '../lib/template';
-import { plural } from '../lib/plural';
+import { pluralFor } from '../lib/plural';
 import { navigate } from '../router';
 import { importBackup, updateSettings, useAppState, useSettings } from '../state/store';
 import { AboutSection } from './AboutSection';
@@ -29,18 +29,46 @@ import { Section } from './SettingsSection';
 import { StorageSection } from './StorageSection';
 import styles from './Settings.module.css';
 
-const THEME_OPTIONS: { value: ThemeSetting; label: string }[] = [
-  { value: 'system', label: uk.settings.themeSystem },
-  { value: 'light', label: uk.settings.themeLight },
-  { value: 'dark', label: uk.settings.themeDark },
-];
+function LanguageSection() {
+  const t = useT();
+  const { language = 'auto' } = useSettings();
+  const options: { value: LanguageSetting; label: string }[] = [
+    { value: 'auto', label: t.settings.languageAuto },
+    { value: 'uk', label: t.settings.languageUk },
+    { value: 'en', label: t.settings.languageEn },
+  ];
+  return (
+    <Section id="settings-language" title={t.settings.language}>
+      <div className={styles.segmented} role="radiogroup" aria-labelledby="settings-language">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={language === option.value}
+            className={language === option.value ? styles.segmentOn : styles.segment}
+            onClick={() => void updateSettings({ language: option.value })}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </Section>
+  );
+}
 
 function ThemeSection() {
+  const t = useT();
   const { theme } = useSettings();
+  const options: { value: ThemeSetting; label: string }[] = [
+    { value: 'system', label: t.settings.themeSystem },
+    { value: 'light', label: t.settings.themeLight },
+    { value: 'dark', label: t.settings.themeDark },
+  ];
   return (
-    <Section id="settings-theme" title={uk.settings.theme}>
+    <Section id="settings-theme" title={t.settings.theme}>
       <div className={styles.segmented} role="radiogroup" aria-labelledby="settings-theme">
-        {THEME_OPTIONS.map((option) => (
+        {options.map((option) => (
           <button
             key={option.value}
             type="button"
@@ -57,16 +85,21 @@ function ThemeSection() {
   );
 }
 
-const ERROR_TEXT: Record<BackupErrorKind, string> = {
-  'not-json': uk.backup.errorNotJson,
-  'not-pick-cards': uk.backup.errorNotPickCards,
-  'unsupported-version': uk.backup.errorUnsupportedVersion,
-  invalid: uk.backup.errorInvalid,
-};
-
-const dateFormat = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'long' });
-
 function BackupSection() {
+  const t = useT();
+  const language = useLanguage();
+  const errorText: Record<BackupErrorKind, string> = {
+    'not-json': t.backup.errorNotJson,
+    'not-pick-cards': t.backup.errorNotPickCards,
+    'unsupported-version': t.backup.errorUnsupportedVersion,
+    invalid: t.backup.errorInvalid,
+  };
+  const formatDate = (timestamp: number): string => {
+    const formatted = new Intl.DateTimeFormat(intlLocale(language), { dateStyle: 'long' }).format(
+      timestamp,
+    );
+    return language === 'uk' ? formatted.replace(/\s*р\.$/, '') : formatted;
+  };
   const { lastBackupAt } = useSettings();
   const { cards } = useAppState();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -85,11 +118,11 @@ function BackupSection() {
       text = await file.text();
     } catch (error) {
       console.error('Failed to read backup file', error);
-      showToast(uk.backup.readFailed);
+      showToast(t.backup.readFailed);
       return;
     }
     const result = parseBackup(text);
-    if (!result.ok) showToast(ERROR_TEXT[result.error], { durationMs: 7000 });
+    if (!result.ok) showToast(errorText[result.error], { durationMs: 7000 });
     else if ('encrypted' in result) setEncrypted(result.encrypted);
     else setPending(result.backup);
   }
@@ -97,7 +130,7 @@ function BackupSection() {
   async function unlockBackup(pin: string): Promise<string | null> {
     if (!encrypted) return null;
     const result = await decryptBackup(encrypted, pin);
-    if (!result.ok) return result.error === 'wrong-pin' ? uk.pin.wrong : uk.backup.errorInvalid;
+    if (!result.ok) return result.error === 'wrong-pin' ? t.pin.wrong : t.backup.errorInvalid;
     setEncrypted(null);
     setPending(result.backup);
     return null;
@@ -112,12 +145,12 @@ function BackupSection() {
     try {
       const result = await importBackup(backup, mode);
       if (result) {
-        const template = mode === 'replace' ? uk.backup.replaced : uk.backup.imported;
+        const template = mode === 'replace' ? t.backup.replaced : t.backup.imported;
         showToast(fillTemplate(template, { count: result.added }));
       }
     } catch (error) {
       console.error('Failed to import backup', error);
-      showToast(uk.backup.importFailed);
+      showToast(t.backup.importFailed);
     } finally {
       setBusy(false);
     }
@@ -128,7 +161,7 @@ function BackupSection() {
     : null;
 
   return (
-    <Section id="settings-backup" title={uk.backup.title}>
+    <Section id="settings-backup" title={t.backup.title}>
       <div className={styles.group}>
         <button
           type="button"
@@ -136,7 +169,7 @@ function BackupSection() {
           disabled={busy}
           onClick={() => void exportToFile()}
         >
-          {uk.backup.export}
+          {t.backup.export}
         </button>
         <button
           type="button"
@@ -147,7 +180,7 @@ function BackupSection() {
             fileInput.current?.click();
           }}
         >
-          {uk.backup.import}
+          {t.backup.import}
         </button>
         <input
           ref={fileInput}
@@ -159,16 +192,16 @@ function BackupSection() {
       </div>
       <p className={styles.hint}>
         {lastBackupAt === undefined
-          ? uk.backup.never
-          : fillTemplate(uk.backup.lastBackup, {
-              date: dateFormat.format(lastBackupAt).replace(/\s*р\.$/, ''),
+          ? t.backup.never
+          : fillTemplate(t.backup.lastBackup, {
+              date: formatDate(lastBackupAt),
             })}
       </p>
       {encrypted && (
         <PinDialog
-          title={uk.pin.importTitle}
-          text={uk.pin.importText}
-          busyLabel={uk.pin.decrypting}
+          title={t.pin.importTitle}
+          text={t.pin.importText}
+          busyLabel={t.pin.decrypting}
           onSubmit={unlockBackup}
           onCancel={() => setEncrypted(null)}
         />
@@ -176,18 +209,19 @@ function BackupSection() {
       {pending && preview && !confirmReplace && (
         <ImportPreviewDialog
           title={fillTemplate(
-            plural(
+            pluralFor(
+              language,
               pending.cards.length,
-              uk.backup.previewTitleOne,
-              uk.backup.previewTitleFew,
-              uk.backup.previewTitleMany,
+              t.backup.previewTitleOne,
+              t.backup.previewTitleFew,
+              t.backup.previewTitleMany,
             ),
             { count: pending.cards.length },
           )}
           text={
             pending.cards.length === 0
-              ? uk.backup.previewEmpty
-              : fillTemplate(uk.backup.previewMerge, {
+              ? t.backup.previewEmpty
+              : fillTemplate(t.backup.previewMerge, {
                   added: preview.cards.length,
                   skipped: preview.skipped,
                 })
@@ -200,10 +234,10 @@ function BackupSection() {
       )}
       {pending && confirmReplace && (
         <ConfirmDialog
-          title={uk.backup.replaceTitle}
-          text={uk.backup.replaceText}
-          confirmLabel={uk.backup.replaceConfirm}
-          cancelLabel={uk.backup.cancel}
+          title={t.backup.replaceTitle}
+          text={t.backup.replaceText}
+          confirmLabel={t.backup.replaceConfirm}
+          cancelLabel={t.backup.cancel}
           onConfirm={() => void runImport('replace')}
           onCancel={() => setConfirmReplace(false)}
         />
@@ -213,15 +247,17 @@ function BackupSection() {
 }
 
 export function Settings() {
+  const t = useT();
   return (
     <main className={styles.settings}>
       <header className={styles.top}>
-        <IconButton label={uk.settings.back} onClick={() => navigate('/', { replace: true })}>
+        <IconButton label={t.settings.back} onClick={() => navigate('/', { replace: true })}>
           <BackIcon />
         </IconButton>
-        <h1 className={styles.title}>{uk.settings.title}</h1>
+        <h1 className={styles.title}>{t.settings.title}</h1>
       </header>
       <ThemeSection />
+      <LanguageSection />
       <PinSection />
       <BackupSection />
       <StorageSection />

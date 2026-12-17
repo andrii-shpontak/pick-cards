@@ -508,7 +508,7 @@ describe('integrity', () => {
     const share = vi.fn();
     Object.defineProperty(globalThis, 'navigator', {
       configurable: true,
-      value: { canShare: () => true, share },
+      value: { canShare: () => true, share, languages: ['uk-UA'] },
     });
     await exportToFile();
     expect(share).not.toHaveBeenCalled();

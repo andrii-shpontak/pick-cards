@@ -1,4 +1,4 @@
-import { uk } from '../i18n/uk';
+import { getLanguage, getT, intlLocale } from '../i18n';
 
 export type PersistResult = 'granted' | 'denied' | 'unsupported';
 
@@ -36,7 +36,12 @@ export async function readUsage(): Promise<number | null> {
 const KB = 1024;
 
 export function formatBytes(bytes: number): string {
-  if (bytes < KB) return `${Math.round(bytes)} ${uk.units.byte}`;
-  if (bytes < KB * KB) return `${Math.round(bytes / KB)} ${uk.units.kilobyte}`;
-  return `${(bytes / (KB * KB)).toFixed(1).replace('.', ',')} ${uk.units.megabyte}`;
+  const { units } = getT();
+  if (bytes < KB) return `${Math.round(bytes)} ${units.byte}`;
+  if (bytes < KB * KB) return `${Math.round(bytes / KB)} ${units.kilobyte}`;
+  const megabytes = new Intl.NumberFormat(intlLocale(getLanguage()), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(bytes / (KB * KB));
+  return `${megabytes} ${units.megabyte}`;
 }

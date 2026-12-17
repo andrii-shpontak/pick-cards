@@ -3,7 +3,7 @@ import { duplicateKey } from '../backup/format';
 import { Barcode } from '../components/Barcode';
 import { CardFace } from '../components/CardFace';
 import { showToast } from '../components/toastStore';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { groupNumber } from '../lib/number';
 import { navigate } from '../router';
 import { introHref } from './introNext';
@@ -12,6 +12,7 @@ import { addCard, useCards, useSettings } from '../state/store';
 import styles from './ImportCard.module.css';
 
 export function ImportCard({ param }: { param: string }) {
+  const t = useT();
   const cards = useCards();
   const settings = useSettings();
   const [busy, setBusy] = useState(false);
@@ -20,9 +21,9 @@ export function ImportCard({ param }: { param: string }) {
   if (!payload) {
     return (
       <main className={styles.page}>
-        <h1 className={styles.title}>{uk.importCard.brokenTitle}</h1>
+        <h1 className={styles.title}>{t.importCard.brokenTitle}</h1>
         <p className={styles.text} role="alert">
-          {uk.importCard.brokenText}
+          {t.importCard.brokenText}
         </p>
         <div className={styles.actions}>
           <button
@@ -30,7 +31,7 @@ export function ImportCard({ param }: { param: string }) {
             className={styles.primary}
             onClick={() => navigate('/', { replace: true })}
           >
-            {uk.importCard.home}
+            {t.importCard.home}
           </button>
         </div>
       </main>
@@ -57,7 +58,7 @@ export function ImportCard({ param }: { param: string }) {
       navigate(`/card/${encodeURIComponent(card.id)}`, { replace: true });
     } catch {
       setBusy(false);
-      showToast(uk.importCard.addFailed);
+      showToast(t.importCard.addFailed);
     }
   }
 
@@ -65,14 +66,14 @@ export function ImportCard({ param }: { param: string }) {
     <main className={styles.page}>
       {settings.onboardingDone ? null : (
         <section className={styles.introCard}>
-          <p className={styles.introText}>{uk.importCard.introText}</p>
+          <p className={styles.introText}>{t.importCard.introText}</p>
           <a className={styles.introButton} href={introHref(`#/import?c=${param}`)}>
-            {uk.importCard.introAction}
+            {t.importCard.introAction}
           </a>
         </section>
       )}
 
-      <h1 className={styles.title}>{uk.importCard.title}</h1>
+      <h1 className={styles.title}>{t.importCard.title}</h1>
 
       <CardFace color={payload.c} className={styles.face}>
         <span className={styles.name}>{payload.n}</span>
@@ -89,14 +90,14 @@ export function ImportCard({ param }: { param: string }) {
 
       {payload.note ? (
         <p className={styles.note}>
-          <span className={styles.noteLabel}>{uk.importCard.note}</span>
+          <span className={styles.noteLabel}>{t.importCard.note}</span>
           {payload.note}
         </p>
       ) : null}
 
       {existing ? (
         <p className={styles.duplicate} role="status">
-          {uk.importCard.duplicate}
+          {t.importCard.duplicate}
         </p>
       ) : null}
 
@@ -107,7 +108,7 @@ export function ImportCard({ param }: { param: string }) {
             className={styles.primary}
             onClick={() => navigate(`/card/${encodeURIComponent(existing.id)}`, { replace: true })}
           >
-            {uk.importCard.openExisting}
+            {t.importCard.openExisting}
           </button>
         ) : (
           <button
@@ -116,7 +117,7 @@ export function ImportCard({ param }: { param: string }) {
             disabled={busy}
             onClick={() => void add()}
           >
-            {uk.importCard.add}
+            {t.importCard.add}
           </button>
         )}
         <button
@@ -124,7 +125,7 @@ export function ImportCard({ param }: { param: string }) {
           className={styles.secondary}
           onClick={() => navigate('/', { replace: true })}
         >
-          {uk.importCard.cancel}
+          {t.importCard.cancel}
         </button>
       </div>
     </main>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { plural } from './plural';
+import { plural, pluralFor } from './plural';
 
 const form = (n: number) => plural(n, 'one', 'few', 'many');
 
@@ -18,4 +18,18 @@ describe('plural', () => {
       expect(form(n)).toBe('many');
     },
   );
+});
+
+describe('pluralFor', () => {
+  it('delegates to the Ukrainian rules', () => {
+    expect(pluralFor('uk', 2, 'one', 'few', 'many')).toBe('few');
+    expect(pluralFor('uk', 5, 'one', 'few', 'many')).toBe('many');
+  });
+
+  it('uses one and other for English', () => {
+    expect(pluralFor('en', 1, 'one', 'few', 'many')).toBe('one');
+    expect(pluralFor('en', 0, 'one', 'few', 'many')).toBe('many');
+    expect(pluralFor('en', 2, 'one', 'few', 'many')).toBe('many');
+    expect(pluralFor('en', 21, 'one', 'few', 'many')).toBe('many');
+  });
 });

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { en } from '../i18n/en';
+import { uk } from '../i18n/uk';
 import {
-  FORMAT_OPTIONS,
+  formatOptions,
   checksumStatus,
   guessFormat,
   isLinear,
@@ -94,10 +96,12 @@ describe('format helpers', () => {
   });
 
   it('lists all formats in UI order with labels', () => {
-    expect(FORMAT_OPTIONS).toHaveLength(14);
-    expect(FORMAT_OPTIONS[0]?.value).toBe('ean13');
-    expect(FORMAT_OPTIONS.find((o) => o.value === 'qrcode')?.label).toBe('QR-код');
-    expect(FORMAT_OPTIONS.at(-1)?.label).toBe('Без штрихкоду (тільки номер)');
+    const options = formatOptions(uk);
+    expect(options).toHaveLength(14);
+    expect(options[0]?.value).toBe('ean13');
+    expect(options.find((o) => o.value === 'qrcode')?.label).toBe('QR-код');
+    expect(options.at(-1)?.label).toBe('Без штрихкоду (тільки номер)');
+    expect(formatOptions(en).find((o) => o.value === 'qrcode')?.label).toBe('QR code');
   });
 
   it('strips spaces only for numeric formats', () => {

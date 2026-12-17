@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PinDialog } from '../components/PinDialog';
 import { showToast } from '../components/toastStore';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import {
   changePin,
   disableEncryption,
@@ -25,13 +25,13 @@ type Step =
   | { kind: 'encrypt-pin' }
   | { kind: 'decrypt-pin' };
 
-const AUTO_LOCK_OPTIONS = [
-  { seconds: 0, label: uk.pin.autoLockNow },
-  { seconds: 60, label: uk.pin.autoLockMinute },
-  { seconds: 300, label: uk.pin.autoLockFiveMinutes },
-] as const;
-
 export function PinSection() {
+  const t = useT();
+  const autoLockOptions = [
+    { seconds: 0, label: t.pin.autoLockNow },
+    { seconds: 60, label: t.pin.autoLockMinute },
+    { seconds: 300, label: t.pin.autoLockFiveMinutes },
+  ];
   const { pinLock } = useSettings();
   const [step, setStep] = useState<Step | null>(null);
   const encrypted = pinLock?.mode === 'encrypt';
@@ -39,7 +39,7 @@ export function PinSection() {
 
   // Wrong PIN keeps the dialog open; any other outcome closes it with a toast.
   async function finish(ok: boolean, toast: string): Promise<string | null> {
-    if (!ok) return uk.pin.wrong;
+    if (!ok) return t.pin.wrong;
     close();
     showToast(toast);
     return null;
@@ -53,11 +53,11 @@ export function PinSection() {
           <PinDialog
             key={step.kind}
             repeat
-            title={uk.pin.setTitle}
-            text={uk.pin.setText}
+            title={t.pin.setTitle}
+            text={t.pin.setText}
             onSubmit={async (pin) => {
               await setPin(pin);
-              return finish(true, uk.pin.enabled);
+              return finish(true, t.pin.enabled);
             }}
             onCancel={close}
           />
@@ -66,11 +66,11 @@ export function PinSection() {
         return (
           <PinDialog
             key={step.kind}
-            title={uk.pin.currentTitle}
-            text={uk.pin.currentText}
+            title={t.pin.currentTitle}
+            text={t.pin.currentText}
             onSubmit={async (pin) => {
               const result = await verifyPin(pin);
-              if (!result.ok) return uk.pin.wrong;
+              if (!result.ok) return t.pin.wrong;
               setStep({ kind: 'change-new', currentPin: pin });
               return null;
             }}
@@ -82,10 +82,10 @@ export function PinSection() {
           <PinDialog
             key={step.kind}
             repeat
-            title={uk.pin.newTitle}
-            text={uk.pin.setText}
-            busyLabel={encrypted ? uk.pin.encrypting : undefined}
-            onSubmit={async (pin) => finish(await changePin(step.currentPin, pin), uk.pin.changed)}
+            title={t.pin.newTitle}
+            text={t.pin.setText}
+            busyLabel={encrypted ? t.pin.encrypting : undefined}
+            onSubmit={async (pin) => finish(await changePin(step.currentPin, pin), t.pin.changed)}
             onCancel={close}
           />
         );
@@ -93,20 +93,20 @@ export function PinSection() {
         return (
           <PinDialog
             key={step.kind}
-            title={uk.pin.removeTitle}
-            text={encrypted ? uk.pin.removeEncryptedText : uk.pin.removeText}
-            busyLabel={encrypted ? uk.pin.decrypting : undefined}
-            onSubmit={async (pin) => finish(await removePin(pin), uk.pin.removed)}
+            title={t.pin.removeTitle}
+            text={encrypted ? t.pin.removeEncryptedText : t.pin.removeText}
+            busyLabel={encrypted ? t.pin.decrypting : undefined}
+            onSubmit={async (pin) => finish(await removePin(pin), t.pin.removed)}
             onCancel={close}
           />
         );
       case 'encrypt-warning':
         return (
           <ConfirmDialog
-            title={uk.pin.warnTitle}
-            text={uk.pin.warnText}
-            confirmLabel={uk.pin.warnConfirm}
-            cancelLabel={uk.pin.cancel}
+            title={t.pin.warnTitle}
+            text={t.pin.warnText}
+            confirmLabel={t.pin.warnConfirm}
+            cancelLabel={t.pin.cancel}
             onConfirm={() => setStep({ kind: 'encrypt-pin' })}
             onCancel={close}
           />
@@ -115,10 +115,10 @@ export function PinSection() {
         return (
           <PinDialog
             key={step.kind}
-            title={uk.pin.encryptTitle}
-            text={uk.pin.encryptText}
-            busyLabel={uk.pin.encrypting}
-            onSubmit={async (pin) => finish(await enableEncryption(pin), uk.pin.encryptionOn)}
+            title={t.pin.encryptTitle}
+            text={t.pin.encryptText}
+            busyLabel={t.pin.encrypting}
+            onSubmit={async (pin) => finish(await enableEncryption(pin), t.pin.encryptionOn)}
             onCancel={close}
           />
         );
@@ -126,10 +126,10 @@ export function PinSection() {
         return (
           <PinDialog
             key={step.kind}
-            title={uk.pin.decryptTitle}
-            text={uk.pin.decryptText}
-            busyLabel={uk.pin.decrypting}
-            onSubmit={async (pin) => finish(await disableEncryption(pin), uk.pin.encryptionOff)}
+            title={t.pin.decryptTitle}
+            text={t.pin.decryptText}
+            busyLabel={t.pin.decrypting}
+            onSubmit={async (pin) => finish(await disableEncryption(pin), t.pin.encryptionOff)}
             onCancel={close}
           />
         );
@@ -137,7 +137,7 @@ export function PinSection() {
   }
 
   return (
-    <Section id="settings-pin" title={uk.pin.title}>
+    <Section id="settings-pin" title={t.pin.title}>
       {pinLock ? (
         <>
           <div className={styles.group}>
@@ -146,14 +146,14 @@ export function PinSection() {
               className={styles.action}
               onClick={() => setStep({ kind: 'change-current' })}
             >
-              {uk.pin.change}
+              {t.pin.change}
             </button>
             <button
               type="button"
               className={styles.action}
               onClick={() => setStep({ kind: 'remove' })}
             >
-              {uk.pin.remove}
+              {t.pin.remove}
             </button>
             <button
               type="button"
@@ -163,7 +163,7 @@ export function PinSection() {
               className={`${styles.action} ${styles.switchRow}`}
               onClick={() => setStep({ kind: encrypted ? 'decrypt-pin' : 'encrypt-warning' })}
             >
-              <span>{uk.pin.encrypt}</span>
+              <span>{t.pin.encrypt}</span>
               <span className={encrypted ? styles.switchOn : styles.switchOff} aria-hidden="true">
                 <span className={styles.switchKnob} />
               </span>
@@ -171,14 +171,14 @@ export function PinSection() {
           </div>
           {encrypted ? null : (
             <p id="settings-encrypt-hint" className={styles.hint}>
-              {uk.pin.explainEncryptOff}
+              {t.pin.explainEncryptOff}
             </p>
           )}
           <p id="settings-autolock" className={`${styles.hint} ${styles.spaced}`}>
-            {uk.pin.autoLock}
+            {t.pin.autoLock}
           </p>
           <div className={styles.segmented} role="radiogroup" aria-labelledby="settings-autolock">
-            {AUTO_LOCK_OPTIONS.map((option) => (
+            {autoLockOptions.map((option) => (
               <button
                 key={option.seconds}
                 type="button"
@@ -193,8 +193,8 @@ export function PinSection() {
               </button>
             ))}
           </div>
-          <p className={styles.hint}>{encrypted ? uk.pin.explainEncrypt : uk.pin.explainLock}</p>
-          <p className={styles.hint}>{uk.pin.weakNote}</p>
+          <p className={styles.hint}>{encrypted ? t.pin.explainEncrypt : t.pin.explainLock}</p>
+          <p className={styles.hint}>{t.pin.weakNote}</p>
         </>
       ) : (
         <>
@@ -204,11 +204,11 @@ export function PinSection() {
               className={styles.action}
               onClick={() => setStep({ kind: 'set' })}
             >
-              {uk.pin.enable}
+              {t.pin.enable}
             </button>
           </div>
-          <p className={styles.hint}>{uk.pin.explainOff}</p>
-          <p className={styles.hint}>{uk.pin.weakNote}</p>
+          <p className={styles.hint}>{t.pin.explainOff}</p>
+          <p className={styles.hint}>{t.pin.weakNote}</p>
         </>
       )}
       {renderDialog()}

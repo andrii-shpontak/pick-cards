@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { fillTemplate } from '../lib/template';
 import { BackspaceIcon } from './icons';
 import styles from './PinPad.module.css';
@@ -25,6 +25,7 @@ export function PinPad({
   busyLabel,
   onBusyChange,
 }: PinPadProps) {
+  const t = useT();
   const [digits, setDigits] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +66,7 @@ export function PinPad({
       message = await onSubmit(pin);
     } catch (caught) {
       console.error('PIN submit failed', caught);
-      message = uk.pin.failed;
+      message = t.pin.failed;
     }
     if (!mounted.current) return;
     setBusy(false);
@@ -99,14 +100,14 @@ export function PinPad({
         key={shakes}
         className={`${styles.dots} ${shakes > 0 ? styles.shake : ''}`}
         role="img"
-        aria-label={fillTemplate(uk.pin.entered, { count: digits.length })}
+        aria-label={fillTemplate(t.pin.entered, { count: digits.length })}
       >
         {Array.from({ length: dotCount }, (_, index) => (
           <span key={index} className={index < digits.length ? styles.dotOn : styles.dot} />
         ))}
       </div>
       <p className={styles.message} role={error ? 'alert' : 'status'}>
-        {busy ? (busyLabel ?? uk.pin.checking) : (error ?? '')}
+        {busy ? (busyLabel ?? t.pin.checking) : (error ?? '')}
       </p>
       <p className={styles.countdown}>{status ?? ''}</p>
       <div className={styles.keys}>
@@ -127,7 +128,7 @@ export function PinPad({
           disabled={!canSubmit}
           onClick={() => void submit()}
         >
-          {uk.pin.done}
+          {t.pin.done}
         </button>
         <button type="button" className={styles.key} disabled={locked} onClick={() => push('0')}>
           0
@@ -136,7 +137,7 @@ export function PinPad({
           type="button"
           className={styles.key}
           disabled={locked || digits.length === 0}
-          aria-label={uk.pin.delete}
+          aria-label={t.pin.delete}
           onClick={remove}
         >
           <BackspaceIcon size={26} />

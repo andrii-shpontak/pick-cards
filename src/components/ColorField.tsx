@@ -5,7 +5,7 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { hexToHsv, hsvToHex, normalizeHex, type Hsv } from '../lib/color';
 import { PRESET_COLORS } from '../lib/palette';
 import { useSettings } from '../state/store';
@@ -53,6 +53,7 @@ function stepFor(event: KeyboardEvent): number {
 }
 
 function SaturationValueSquare({ hsv, onChange }: { hsv: Hsv; onChange: (hsv: Hsv) => void }) {
+  const t = useT();
   const drag = useDrag((x, y) => onChange({ ...hsv, s: x, v: 1 - y }));
 
   function onAxisKey(axis: 's' | 'v', event: KeyboardEvent<HTMLDivElement>): void {
@@ -75,7 +76,7 @@ function SaturationValueSquare({ hsv, onChange }: { hsv: Hsv; onChange: (hsv: Hs
         className={styles.axis}
         role="slider"
         tabIndex={0}
-        aria-label={uk.form.saturation}
+        aria-label={t.form.saturation}
         aria-orientation="horizontal"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -86,7 +87,7 @@ function SaturationValueSquare({ hsv, onChange }: { hsv: Hsv; onChange: (hsv: Hs
         className={styles.axis}
         role="slider"
         tabIndex={0}
-        aria-label={uk.form.brightness}
+        aria-label={t.form.brightness}
         aria-orientation="vertical"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -106,6 +107,7 @@ function SaturationValueSquare({ hsv, onChange }: { hsv: Hsv; onChange: (hsv: Hs
 }
 
 function HueSlider({ hue, onChange }: { hue: number; onChange: (hue: number) => void }) {
+  const t = useT();
   const drag = useDrag((x) => onChange(Math.min(359.99, x * 360)));
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
@@ -125,7 +127,7 @@ function HueSlider({ hue, onChange }: { hue: number; onChange: (hue: number) => 
       className={styles.hue}
       role="slider"
       tabIndex={0}
-      aria-label={uk.form.hue}
+      aria-label={t.form.hue}
       aria-valuemin={0}
       aria-valuemax={360}
       aria-valuenow={Math.round(hue)}
@@ -151,6 +153,7 @@ function Swatches({
   value: string;
   onPick: (color: string) => void;
 }) {
+  const t = useT();
   return (
     <div className={styles.swatches} role="radiogroup" aria-label={label}>
       {colors.map((color) => {
@@ -161,7 +164,7 @@ function Swatches({
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-label={`${uk.form.colorOption} ${color}`}
+            aria-label={`${t.form.colorOption} ${color}`}
             className={styles.swatch}
             onClick={() => onPick(color)}
           >
@@ -177,13 +180,14 @@ function Swatches({
 }
 
 function HexInput({ value, onChange }: ColorFieldProps) {
+  const t = useT();
   const id = useId();
   const [text, setText] = useState<string | null>(null);
   const invalid = text !== null && normalizeHex(text) === null;
   return (
     <div className={styles.hexRow}>
       <label htmlFor={id} className={styles.hexLabel}>
-        {uk.form.hex}
+        {t.form.hex}
       </label>
       <div className={styles.hexField}>
         <input
@@ -207,7 +211,7 @@ function HexInput({ value, onChange }: ColorFieldProps) {
         />
         {invalid ? (
           <p id={`${id}-error`} className={styles.hexError} role="alert">
-            {uk.form.hexInvalid}
+            {t.form.hexInvalid}
           </p>
         ) : null}
       </div>
@@ -216,6 +220,7 @@ function HexInput({ value, onChange }: ColorFieldProps) {
 }
 
 export function ColorField({ value, onChange }: ColorFieldProps) {
+  const t = useT();
   const { recentColors } = useSettings();
   const normalized = normalizeHex(value) ?? value;
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(value) ?? FALLBACK_HSV);
@@ -234,9 +239,9 @@ export function ColorField({ value, onChange }: ColorFieldProps) {
   const recent = recentColors ?? [];
 
   return (
-    <div className={styles.picker} role="group" aria-label={uk.form.colorPicker}>
+    <div className={styles.picker} role="group" aria-label={t.form.colorPicker}>
       <Swatches
-        label={uk.form.quickColors}
+        label={t.form.quickColors}
         colors={PRESET_COLORS}
         value={normalized}
         onPick={onChange}
@@ -246,9 +251,9 @@ export function ColorField({ value, onChange }: ColorFieldProps) {
       <HexInput value={normalized} onChange={onChange} />
       {recent.length > 0 ? (
         <div className={styles.recent}>
-          <span className={styles.recentLabel}>{uk.form.recentColors}</span>
+          <span className={styles.recentLabel}>{t.form.recentColors}</span>
           <Swatches
-            label={uk.form.recentColors}
+            label={t.form.recentColors}
             colors={recent}
             value={normalized}
             onPick={onChange}
