@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick Cards Mockup</title>
+<style>
+  :root{--accent:#FF6B35;--font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .light{--bg:#F5F5F7;--surface:#FFFFFF;--text:#16161A;--muted:#6E6E78;--line:#E4E4EA}
+  .dark{--bg:#121214;--surface:#1C1C1F;--text:#F2F2F5;--muted:#9A9AA5;--line:#2C2C31}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:#2a2a30;color:#fff;padding:24px 16px}
+  h1{font-size:20px;margin-bottom:4px}
+  .sub{color:#aaa;font-size:13px;margin-bottom:24px}
+  .row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+  .cap{font-size:12px;color:#bbb;text-align:center;margin-top:8px}
+  .phone{width:300px;height:620px;border-radius:36px;background:var(--bg);color:var(--text);
+    overflow:hidden;position:relative;border:8px solid #0b0b0d;display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:22px 18px 10px}
+  .logo{font-weight:800;font-size:22px}.logo b{color:var(--accent)}
+  .icons{display:flex;gap:14px;color:var(--muted);font-size:18px}
+  .sec{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px 8px}
+  .tile{aspect-ratio:1.586;border-radius:14px;padding:10px;color:#fff;font-weight:700;font-size:14px;
+    display:flex;flex-direction:column;justify-content:space-between;position:relative}
+  .tile small{font-weight:500;opacity:.85;font-size:11px}
+  .star{position:absolute;top:8px;right:10px;font-size:12px}
+  .list{background:var(--surface);margin:0 18px;border-radius:14px;overflow:hidden}
+  .item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-bottom:1px solid var(--line)}
+  .item:last-child{border:0}
+  .av{width:40px;height:26px;border-radius:6px;color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center}
+  .item .n{flex:1;font-size:14px;font-weight:600}.item .n small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+  .item .s{color:var(--muted)}
+  .fab{position:absolute;right:18px;bottom:22px;width:56px;height:56px;border-radius:18px;background:var(--accent);
+    color:#fff;font-size:30px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(255,107,53,.45)}
+  .bars{height:70px;background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 4px,#000 4px 5px,#fff 5px 8px,#000 8px 11px,#fff 11px 12px,#000 12px 13px,#fff 13px 16px)}
+  .plate{background:#fff;border-radius:12px;padding:14px 16px;margin:0 18px}
+  .num{color:#111;text-align:center;font-family:ui-monospace,monospace;font-size:14px;letter-spacing:.12em;margin-top:8px}
+  .bigcard{margin:6px 18px 16px;aspect-ratio:1.586;border-radius:16px;background:linear-gradient(135deg,#E63946,#B5202C);
+    color:#fff;padding:16px;font-weight:800;font-size:22px;display:flex;flex-direction:column;justify-content:space-between}
+  .bigcard small{font-size:12px;font-weight:500;opacity:.85}
+  .btns{display:flex;gap:8px;padding:16px 18px}
+  .btn{flex:1;border-radius:12px;padding:11px 6px;text-align:center;font-size:12px;font-weight:600;background:var(--surface);border:1px solid var(--line)}
+  .btn.pri{background:var(--accent);color:#fff;border:0}
+  .hint{color:var(--muted);font-size:12px;text-align:center;padding:10px 18px}
+  .cashier{background:#fff;color:#000;justify-content:center;align-items:center}
+  .cashier .bars{height:150px;width:250px}
+  .cashier .num{font-size:20px;margin-top:14px}
+  .cashier .tip{position:absolute;top:30px;font-size:11px;color:#777}
+  .cashier .x{position:absolute;bottom:26px;font-size:13px;color:#555}
+  .onb{padding:30px 24px;flex:1;display:flex;flex-direction:column}
+  .illus{height:220px;border-radius:24px;background:radial-gradient(circle at 30% 30%,#FFB38F,var(--accent));
+    display:grid;place-items:center;font-size:72px;margin-bottom:28px}
+  .onb h2{font-size:24px;margin-bottom:10px}.onb p{color:var(--muted);font-size:15px;line-height:1.45}
+  .dots{display:flex;gap:6px;justify-content:center;margin:auto 0 18px}
+  .dots i{width:7px;height:7px;border-radius:9px;background:var(--line)}.dots i.on{width:22px;background:var(--accent)}
+  .field{margin:0 18px 12px}.field label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+  .input{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:14px}
+  .colors{display:flex;gap:8px;flex-wrap:wrap}.colors i{width:28px;height:28px;border-radius:50%}
+  .colors i.sel{outline:3px solid var(--accent);outline-offset:2px}
+  .ways{display:flex;gap:8px;margin:0 18px 14px}
+  .way{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:11px}
+  .way b{display:block;font-size:20px;margin-bottom:3px}
+  .sv{height:90px;border-radius:10px;position:relative;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(173,100%,40%))}
+  .hue{height:14px;border-radius:8px;margin-top:10px;position:relative;background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)}
+  .knob{position:absolute;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);transform:translate(-50%,-50%)}
+  .crop{background:#000;color:#fff}
+  .stage{flex:1;position:relative;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect width='300' height='400' fill='%23394'/%3E%3Ccircle cx='150' cy='190' r='90' fill='%23fd6'/%3E%3Crect x='40' y='260' width='220' height='60' rx='10' fill='%23e63'/%3E%3C/svg%3E") center/cover}
+  .frame{position:absolute;left:18px;right:18px;top:50%;aspect-ratio:1.586;transform:translateY(-50%);border:2px solid #fff;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.6)}
+  .zoom{display:flex;align-items:center;gap:10px;padding:14px 18px;font-size:13px}
+  .zoom .track{flex:1;height:4px;border-radius:3px;background:#444;position:relative}
+  .zoom .track i{position:absolute;left:0;top:0;bottom:0;width:40%;background:var(--accent);border-radius:3px}
+</style>
+</head>
+<body>
+<h1>Pick Cards · «Пік» — макет</h1>
+<p class="sub">Статичний орієнтир для верстки. Кольори, відступи й тексти — з SPEC.md.</p>
+<div class="row">
+
+  <div><div class="phone light">
+    <div class="onb">
+      <div class="illus">💳</div>
+      <h2>Привіт, це Пік</h2>
+      <p>Усі твої картки лояльності в одному місці. Без пластику в гаманці.</p>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      <div style="display:flex;gap:8px"><div class="btn" style="flex:0 0 38%">Пропустити</div><div class="btn pri">Далі</div></div>
+    </div>
+  </div><div class="cap">Інтро · слайд 1</div></div>
+
+  <div><div class="phone light">
+    <div class="top"><div class="logo">П<b>і</b>к</div><div class="icons">⌕ ⚙</div></div>
+    <div class="sec">Обрані</div>
+    <div class="grid">
+      <div class="tile" style="background:#E63946"><span class="star">★</span>Продукти<small>•••• 4821</small></div>
+      <div class="tile" style="background:#2A9D8F"><span class="star">★</span>Супермаркет<small>•••• 0193</small></div>
+      <div class="tile" style="background:#264653"><span class="star">★</span>Аптека<small>•••• 7710</small></div>
+      <div class="tile" style="background:#7B2CBF"><span class="star">★</span>АЗС<small>•••• 3302</small></div>
+    </div>
+    <div class="sec" style="display:flex;justify-content:space-between">Всі картки <span style="text-transform:none;color:var(--accent)">Змінити порядок</span></div>
+    <div class="list">
+      <div class="item"><div class="av" style="background:#F4A261">Б</div><div class="n">Будмаркет<small>•••• 5512</small></div><span class="s">☆</span></div>
+      <div class="item"><div class="av" style="background:#1D3557">З</div><div class="n">Зоомагазин<small>•••• 0087</small></div><span class="s">☆</span></div>
+      <div class="item"><div class="av" style="background:#6A994E">К</div><div class="n">Книгарня<small>•••• 9020</small></div><span class="s">☆</span></div>
+    </div>
+    <div class="fab">+</div>
+  </div><div class="cap">Головний · світла тема</div></div>
+
+  <div><div class="phone dark">
+    <div class="top"><div class="icons">‹ Назад</div><div class="icons">⋯</div></div>
+    <div class="bigcard">Продукти<small>Картка покупця</small></div>
+    <div class="plate"><div class="bars"></div><div class="num">2 000 481 248 217</div></div>
+    <div class="hint">Торкнись коду — на весь екран</div>
+    <div class="btns"><div class="btn">Поділитись</div><div class="btn">Редагувати</div><div class="btn pri">На весь екран</div></div>
+  </div><div class="cap">Перегляд · компактний, темна тема</div></div>
+
+  <div><div class="phone cashier">
+    <div class="tip">Підкрути яскравість, якщо каса не зчитує</div>
+    <div class="bars"></div>
+    <div class="num">2 000 481 248 217</div>
+    <div class="x">Торкнись, щоб закрити</div>
+  </div><div class="cap">Касовий режим · чорне на білому</div></div>
+
+  <div><div class="phone light">
+    <div class="top"><div class="icons">✕</div><div style="font-weight:700">Нова картка</div><div style="color:var(--accent);font-weight:600">Зберегти</div></div>
+    <div class="ways"><div class="way"><b>📷</b>Сканувати</div><div class="way"><b>🖼</b>З фото</div><div class="way"><b>⌨</b>Вручну</div></div>
+    <div class="field"><label>Назва</label><div class="input">Супермаркет</div></div>
+    <div class="field"><label>Номер</label><div class="input">4820000190193</div></div>
+    <div class="field"><label>Колір</label>
+      <div class="sv"><span class="knob" style="left:72%;top:38%"></span></div>
+      <div class="hue"><span class="knob" style="left:48%;top:50%"></span></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <div class="input" style="padding:6px 10px;font-family:ui-monospace,monospace;font-size:13px">#2A9D8F</div>
+        <div class="colors"><i style="background:#E63946;width:20px;height:20px"></i><i class="sel" style="background:#2A9D8F;width:20px;height:20px"></i><i style="background:#F4A261;width:20px;height:20px"></i><i style="background:#7B2CBF;width:20px;height:20px"></i></div>
+      </div></div>
+    <div class="field"><label>Обкладинка</label><div class="input" style="color:var(--accent)">+ Додати фото</div></div>
+    <div class="field"><label>Нотатка</label><div class="input" style="color:var(--muted)">Необовʼязково</div></div>
+  </div><div class="cap">Додавання картки · пікер кольору</div></div>
+
+  <div><div class="phone crop light">
+    <div class="top" style="color:#fff"><div>Скасувати</div><div style="font-weight:700">Обкладинка</div><div style="color:var(--accent);font-weight:600">Готово</div></div>
+    <div class="stage"><div class="frame"></div></div>
+    <div class="zoom">− <div class="track"><i></i></div> + <span style="margin-left:6px">⟳ 90°</span></div>
+    <div class="hint" style="color:#aaa">Пересувай і зближуй двома пальцями</div>
+  </div><div class="cap">Кропер обкладинки (обовʼязковий)</div></div>
+
+</div>
+</body>
+</html>
