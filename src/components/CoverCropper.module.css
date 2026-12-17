@@ -88,6 +88,9 @@
 }
 
 .rotate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 0 10px;
   font-size: 14px;
   white-space: nowrap;

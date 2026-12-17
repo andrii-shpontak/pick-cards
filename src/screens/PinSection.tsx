@@ -159,6 +159,7 @@ export function PinSection() {
               type="button"
               role="switch"
               aria-checked={encrypted}
+              aria-describedby={encrypted ? undefined : 'settings-encrypt-hint'}
               className={`${styles.action} ${styles.switchRow}`}
               onClick={() => setStep({ kind: encrypted ? 'decrypt-pin' : 'encrypt-warning' })}
             >
@@ -168,6 +169,11 @@ export function PinSection() {
               </span>
             </button>
           </div>
+          {encrypted ? null : (
+            <p id="settings-encrypt-hint" className={styles.hint}>
+              {uk.pin.explainEncryptOff}
+            </p>
+          )}
           <p id="settings-autolock" className={`${styles.hint} ${styles.spaced}`}>
             {uk.pin.autoLock}
           </p>

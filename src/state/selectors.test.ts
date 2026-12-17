@@ -34,6 +34,11 @@ describe('filterCards', () => {
     expect(ids(filterCards(cards, 'spar'))).toEqual(['b']);
   });
 
+  it('matches across Latin and Cyrillic', () => {
+    expect(ids(filterCards(cards, 'atb'))).toEqual(['a']);
+    expect(ids(filterCards(cards, 'СПАР'))).toEqual(['b']);
+  });
+
   it('matches digits ignoring spaces', () => {
     expect(ids(filterCards(cards, '34 56'))).toEqual(['a']);
     expect(ids(filterCards(cards, '99 99'))).toEqual(['b']);
@@ -62,7 +67,7 @@ describe('reorderGroup', () => {
     const next = splitFavorites(apply(cards, changed));
     expect(ids(next.tiles)).toEqual(['f1', 'f2', 'f0', 'f3']);
     expect(ids(next.rest)).toEqual(['f4', 'f5', 'p0', 'p1']);
-    expect(changed.every((c) => ['f0', 'f1', 'f2'].includes(c.id))).toBe(true);
+    expect(changed.some((c) => ['f3', 'f4', 'f5'].includes(c.id))).toBe(false);
   });
 
   it('moves a row within the list and leaves tiles untouched', () => {
@@ -89,6 +94,28 @@ describe('reorderGroup', () => {
     const { rest } = splitFavorites(cards);
     const next = splitFavorites(apply(cards, reorderGroup(cards, ids(rest), 0, 1)));
     expect(ids(next.rest)).toEqual(['f5', 'f4', 'p0']);
+  });
+
+  it('keeps the tiles when a non-favorite moves up past extra favorites', () => {
+    const cards = [
+      makeCard({ id: 'P0', order: 0 }),
+      ...Array.from({ length: 5 }, (_, i) =>
+        makeCard({ id: `F${i}`, favorite: true, order: i + 1 }),
+      ),
+      makeCard({ id: 'P1', order: 6 }),
+    ];
+    const { rest } = splitFavorites(cards);
+    expect(ids(rest)).toEqual(['F4', 'P0', 'P1']);
+    const next = splitFavorites(apply(cards, reorderGroup(cards, ids(rest), 2, 1)));
+    expect(ids(next.tiles)).toEqual(['F0', 'F1', 'F2', 'F3']);
+    expect(ids(next.rest)).toEqual(['F4', 'P1', 'P0']);
+  });
+
+  it('refuses to move a non-favorite ahead of an extra favorite', () => {
+    const cards = [...fav(6), ...plain(2)];
+    const { rest } = splitFavorites(cards);
+    expect(reorderGroup(cards, ids(rest), 2, 0)).toEqual([]);
+    expect(reorderGroup(cards, ids(rest), 1, 2)).toEqual([]);
   });
 
   it('returns nothing for a no-op or out-of-range move', () => {

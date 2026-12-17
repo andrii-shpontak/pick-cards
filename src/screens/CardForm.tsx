@@ -27,9 +27,17 @@ import { uk } from '../i18n/uk';
 import { PRESET_COLORS } from '../lib/palette';
 import { suppressAutoLockForPicker } from '../state/pickerSuppression';
 import { getCover } from '../db/covers';
-import type { BarcodeFormat, Card, CoverImage } from '../model/types';
+import type { Card, CoverImage } from '../model/types';
 import { navigate } from '../router';
-import { takeScanDraft, type ScanDraft } from '../state/scanDraft';
+import { MAX_NAME, MAX_NOTE, MAX_NUMBER } from '../share/link';
+import {
+  stashFormSnapshot,
+  takeFormSnapshot,
+  takeScanDraft,
+  type FormSnapshot,
+  type FormValues,
+  type ScanDraft,
+} from '../state/scanDraft';
 import { useCoverUrl } from '../state/covers';
 import { addCard, rememberColor, updateCard, type CoverChange } from '../state/store';
 import styles from './CardForm.module.css';
@@ -46,16 +54,6 @@ type CoverDraft =
 interface CropSession {
   source: Blob;
   sourceIsOriginal: boolean;
-}
-
-interface FormValues {
-  name: string;
-  number: string;
-  displayNumber: string;
-  color: string;
-  note: string;
-  favorite: boolean;
-  format: BarcodeFormat | null;
 }
 
 function valuesOf(initial: Card | undefined, draft: ScanDraft | null = null): FormValues {
@@ -126,6 +124,7 @@ function NameField({
         className={styles.input}
         type="text"
         value={value}
+        maxLength={MAX_NAME}
         autoComplete="off"
         required
         role="combobox"
@@ -168,8 +167,27 @@ function NameField({
 }
 
 export function CardForm({ initial }: CardFormProps) {
-  const [initialValues] = useState(() => valuesOf(initial, initial ? null : takeScanDraft()));
-  const [values, setValues] = useState(initialValues);
+  const [boot] = useState<{ draft: ScanDraft | null; snapshot: FormSnapshot | null }>(() =>
+    initial
+      ? { draft: null, snapshot: null }
+      : { draft: takeScanDraft(), snapshot: takeFormSnapshot() },
+  );
+  const [initialValues] = useState(() => valuesOf(initial, boot.draft));
+  const [values, setValues] = useState<FormValues>(() =>
+    boot.snapshot
+      ? {
+          ...boot.snapshot.values,
+          ...(boot.draft ? { number: boot.draft.number, format: boot.draft.format } : null),
+        }
+      : initialValues,
+  );
+  const [fromCard] = useState(
+    () => (history.state as { fromCard?: boolean } | null)?.fromCard === true,
+  );
+  const guard = useRef(false);
+  const ignorePop = useRef(false);
+  const leaving = useRef(false);
+  const dirtyRef = useRef(false);
   const [saving, setSaving] = useState(false);
   const [confirmingExit, setConfirmingExit] = useState(false);
   const numberId = useId();
@@ -180,7 +198,14 @@ export function CardForm({ initial }: CardFormProps) {
   const photoRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState(false);
-  const [coverDraft, setCoverDraft] = useState<CoverDraft>({ kind: 'unchanged' });
+  const [restoredUrl] = useState(() =>
+    boot.snapshot?.cover ? URL.createObjectURL(boot.snapshot.cover.blob) : null,
+  );
+  const [coverDraft, setCoverDraft] = useState<CoverDraft>(() =>
+    boot.snapshot?.cover && restoredUrl
+      ? { kind: 'new', cover: boot.snapshot.cover, previewUrl: restoredUrl }
+      : { kind: 'unchanged' },
+  );
   const [cropSession, setCropSession] = useState<CropSession | null>(null);
   const storedCoverUrl = useCoverUrl(
     coverDraft.kind === 'unchanged' ? initial?.coverImageId : undefined,
@@ -191,12 +216,12 @@ export function CardForm({ initial }: CardFormProps) {
 
   const previewUrlRef = useRef<string | null>(null);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    if (restoredUrl) previewUrlRef.current = restoredUrl;
+    return () => {
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    },
-    [],
-  );
+    };
+  }, [restoredUrl]);
 
   const format = values.format ?? guessFormat(values.number);
   const checksum = checksumStatus(values.number, format);
@@ -204,6 +229,9 @@ export function CardForm({ initial }: CardFormProps) {
     (Object.keys(values) as (keyof FormValues)[]).some(
       (key) => values[key] !== initialValues[key],
     ) || coverDraft.kind !== 'unchanged';
+  useEffect(() => {
+    dirtyRef.current = dirty;
+  }, [dirty]);
   const valid = values.name.trim() !== '' && values.number.trim() !== '';
 
   function set<K extends keyof FormValues>(key: K, value: FormValues[K]): void {
@@ -212,9 +240,62 @@ export function CardForm({ initial }: CardFormProps) {
 
   const exitPath = initial ? `/card/${encodeURIComponent(initial.id)}` : '/';
 
+  function pushGuard(): void {
+    history.pushState({ formGuard: true }, '', window.location.href);
+    guard.current = true;
+  }
+
+  // A guard entry on top of the form lets the system back button be intercepted while edits are unsaved.
+  useEffect(() => {
+    if (leaving.current) return;
+    if (dirty && !guard.current) pushGuard();
+    else if (!dirty && guard.current) {
+      ignorePop.current = true;
+      guard.current = false;
+      history.back();
+    }
+  }, [dirty]);
+
+  useEffect(() => {
+    const onPop = (): void => {
+      if (ignorePop.current) {
+        ignorePop.current = false;
+        return;
+      }
+      if (leaving.current || !guard.current) return;
+      guard.current = false;
+      if (dirtyRef.current) {
+        pushGuard();
+        setConfirmingExit(true);
+      } else {
+        window.removeEventListener('popstate', onPop);
+        history.back();
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  function leave(target: string): void {
+    leaving.current = true;
+    if (fromCard && target === exitPath) {
+      history.go(guard.current ? -2 : -1);
+      return;
+    }
+    if (guard.current) {
+      guard.current = false;
+      window.addEventListener('popstate', () => navigate(target, { replace: true }), {
+        once: true,
+      });
+      history.back();
+    } else {
+      navigate(target, { replace: true });
+    }
+  }
+
   function close(): void {
     if (dirty) setConfirmingExit(true);
-    else navigate(exitPath, { replace: true });
+    else leave(exitPath);
   }
 
   async function save(): Promise<void> {
@@ -253,7 +334,7 @@ export function CardForm({ initial }: CardFormProps) {
       return;
     }
     await rememberColor(values.color);
-    navigate(`/card/${encodeURIComponent(saved.id)}`, { replace: true });
+    leave(`/card/${encodeURIComponent(saved.id)}`);
   }
 
   function startCrop(file: Blob, sourceIsOriginal: boolean): void {
@@ -299,6 +380,9 @@ export function CardForm({ initial }: CardFormProps) {
       const { readPhoto } = await import('../barcode/scan/photo');
       const result = await readPhoto(file);
       if (result) setValues((current) => ({ ...current, ...result }));
+    } catch (error) {
+      console.error('Failed to read photo', error);
+      showToast(uk.form.photoFailed);
     } finally {
       setReading(false);
     }
@@ -340,7 +424,13 @@ export function CardForm({ initial }: CardFormProps) {
             <button
               type="button"
               className={styles.method}
-              onClick={() => navigate('/scan', { replace: true })}
+              onClick={() => {
+                stashFormSnapshot({
+                  values,
+                  cover: coverDraft.kind === 'new' ? coverDraft.cover : null,
+                });
+                leave('/scan');
+              }}
             >
               <CameraIcon />
               {uk.form.methodScan}
@@ -387,6 +477,7 @@ export function CardForm({ initial }: CardFormProps) {
             className={`${styles.input} ${styles.mono}`}
             type="text"
             value={values.number}
+            maxLength={MAX_NUMBER}
             inputMode={isNumericFormat(format) ? 'numeric' : 'text'}
             autoComplete="off"
             autoCapitalize="off"
@@ -457,6 +548,7 @@ export function CardForm({ initial }: CardFormProps) {
             id={noteId}
             className={styles.input}
             rows={3}
+            maxLength={MAX_NOTE}
             value={values.note}
             placeholder={uk.form.notePlaceholder}
             onChange={(event) => set('note', event.target.value)}
@@ -508,6 +600,7 @@ export function CardForm({ initial }: CardFormProps) {
               className={`${styles.input} ${styles.mono}`}
               type="text"
               value={values.displayNumber}
+              maxLength={MAX_NUMBER}
               autoComplete="off"
               onChange={(event) => set('displayNumber', event.target.value)}
             />
@@ -521,7 +614,7 @@ export function CardForm({ initial }: CardFormProps) {
             text={uk.form.discardText}
             confirmLabel={uk.form.discardConfirm}
             cancelLabel={uk.form.discardCancel}
-            onConfirm={() => navigate(exitPath, { replace: true })}
+            onConfirm={() => leave(exitPath)}
             onCancel={() => setConfirmingExit(false)}
           />
         ) : null}

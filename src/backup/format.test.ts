@@ -154,6 +154,24 @@ describe('planImport', () => {
     expect(plan.covers.map((c) => c.id)).toEqual(['c1']);
   });
 
+  it('replace gives every extra card sharing a cover its own copy', () => {
+    const shared = buildBackup(
+      [
+        makeCard({ id: 'a', number: '1', order: 0, coverImageId: 'c1' }),
+        makeCard({ id: 'b', number: '2', order: 1, coverImageId: 'c1' }),
+      ],
+      [{ id: 'c1', data: 'data:image/webp;base64,AA' }],
+    );
+    let n = 0;
+    const plan = planImport(shared, 'replace', {
+      existingCards: [],
+      existingCoverIds: new Set(),
+      newId: () => `copy-${++n}`,
+    });
+    expect(plan.cards.map((c) => c.coverImageId)).toEqual(['c1', 'copy-1']);
+    expect(plan.covers.map((c) => c.id)).toEqual(['c1', 'copy-1']);
+  });
+
   it('merge appends after existing and regenerates colliding ids', () => {
     const existing = [makeCard({ id: 'x', number: '9', order: 4 })];
     let n = 0;

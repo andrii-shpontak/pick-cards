@@ -18,10 +18,12 @@ export interface SharePayload {
   dn?: string;
 }
 
-const MAX_PARAM_LENGTH = 4000;
-const MAX_NAME = 200;
-const MAX_NUMBER = 500;
-const MAX_NOTE = 1000;
+export const MAX_PARAM_LENGTH = 4000;
+export const MAX_NAME = 200;
+export const MAX_NUMBER = 500;
+export const MAX_NOTE = 1000;
+// A QR code stops fitting a phone camera well before the format's own capacity.
+export const QR_MAX_URL_LENGTH = 2300;
 
 function toBase64Url(text: string): string {
   const bytes = new TextEncoder().encode(text);
@@ -39,13 +41,13 @@ function fromBase64Url(param: string): string {
 export function encodeShare(card: Card): string {
   const payload: SharePayload = {
     v: 1,
-    n: card.name,
-    num: card.number,
+    n: card.name.slice(0, MAX_NAME),
+    num: card.number.slice(0, MAX_NUMBER),
     f: card.format,
     c: card.color,
   };
-  if (card.note) payload.note = card.note;
-  if (card.displayNumber) payload.dn = card.displayNumber;
+  if (card.note) payload.note = card.note.slice(0, MAX_NOTE);
+  if (card.displayNumber) payload.dn = card.displayNumber.slice(0, MAX_NUMBER);
   return toBase64Url(JSON.stringify(payload));
 }
 
@@ -74,4 +76,8 @@ export function decodeShare(param: string): SharePayload | null {
 
 export function shareUrl(card: Card): string {
   return `${window.location.origin}${import.meta.env.BASE_URL}#/import?c=${encodeShare(card)}`;
+}
+
+export function fitsShareLimit(card: Card): boolean {
+  return encodeShare(card).length <= MAX_PARAM_LENGTH;
 }

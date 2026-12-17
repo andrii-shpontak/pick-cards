@@ -220,8 +220,18 @@ export function planImport(
   const coverById = new Map(backup.covers.map((c) => [c.id, c]));
 
   if (mode === 'replace') {
-    const cards = byOrder.map((card) => withKnownCover(card, coverById));
-    return { cards, covers: usedCovers(cards, coverById), skipped: 0 };
+    const seen = new Set<string>();
+    const covers: BackupCover[] = [];
+    const cards = byOrder.map((source): Card => {
+      const card = withKnownCover(source, coverById);
+      const cover = card.coverImageId ? coverById.get(card.coverImageId) : undefined;
+      if (!cover) return card;
+      const id = seen.has(cover.id) ? newId() : cover.id;
+      seen.add(id);
+      covers.push({ ...cover, id });
+      return id === cover.id ? card : { ...card, coverImageId: id };
+    });
+    return { cards, covers, skipped: 0 };
   }
 
   const { add, duplicates } = mergePlan(existingCards, byOrder);
@@ -251,9 +261,4 @@ function withKnownCover(card: Card, coverById: ReadonlyMap<string, BackupCover>)
   const copy = { ...card };
   delete copy.coverImageId;
   return copy;
-}
-
-function usedCovers(cards: readonly Card[], coverById: ReadonlyMap<string, BackupCover>) {
-  const ids = new Set(cards.flatMap((c) => (c.coverImageId ? [c.coverImageId] : [])));
-  return [...coverById.values()].filter((c) => ids.has(c.id));
 }

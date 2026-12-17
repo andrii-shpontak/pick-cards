@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { CardForm } from './screens/CardForm';
 import { CardView } from './screens/CardView';
 import { Home } from './screens/Home';
@@ -71,20 +71,14 @@ export function App() {
     if (unprotected) void resumeIfUnprotected();
   }, [unprotected]);
 
-  if (status === 'loading') return null;
-  if (status === 'error') return <main role="alert">{uk.errors.loadFailed}</main>;
-
-  if (status === 'locked')
-    return (
-      <>
-        <LockScreen />
-        <ToastHost />
-      </>
-    );
+  let body: ReactNode = <Routes />;
+  if (status === 'loading') body = null;
+  else if (status === 'error') body = <main role="alert">{uk.errors.loadFailed}</main>;
+  else if (status === 'locked') body = <LockScreen />;
 
   return (
     <>
-      <Routes />
+      {body}
       <ToastHost />
       <UpdateToast />
     </>

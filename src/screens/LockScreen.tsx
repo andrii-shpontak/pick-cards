@@ -17,7 +17,11 @@ export function LockScreen() {
 
   useEffect(() => {
     if (lockedUntil <= Date.now()) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    const timer = window.setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= lockedUntil) window.clearInterval(timer);
+    }, 250);
     return () => window.clearInterval(timer);
   }, [lockedUntil]);
 
@@ -47,7 +51,7 @@ export function LockScreen() {
       <h1 className={styles.title}>{uk.pin.enter}</h1>
       <PinPad
         onSubmit={submit}
-        disabled={remainingSeconds > 0}
+        disabled={forgot || remainingSeconds > 0}
         status={
           remainingSeconds > 0 ? fillTemplate(uk.pin.retryIn, { seconds: remainingSeconds }) : null
         }
