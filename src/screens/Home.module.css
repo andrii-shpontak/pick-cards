@@ -94,7 +94,7 @@
   border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .done {
@@ -274,4 +274,31 @@
   padding: 32px 18px;
   text-align: center;
   color: var(--muted);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 18px 8px;
+  padding: 4px 4px 4px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.bannerText {
+  flex: 1;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.bannerAction {
+  min-height: var(--tap);
+  padding: 0 8px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
 }

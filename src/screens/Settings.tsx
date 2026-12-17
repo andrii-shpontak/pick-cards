@@ -1,10 +1,16 @@
-import type { ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { exportToFile } from '../backup/exportFile';
+import { parseBackup, planImport, type Backup, type BackupErrorKind } from '../backup/format';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ImportPreviewDialog } from '../components/ImportPreviewDialog';
+import { showToast } from '../components/toastStore';
 import { IconButton } from '../components/IconButton';
 import { BackIcon } from '../components/icons';
 import { uk } from '../i18n/uk';
 import type { ThemeSetting } from '../model/types';
+import { fillTemplate } from '../lib/template';
 import { navigate } from '../router';
-import { updateSettings, useSettings } from '../state/store';
+import { importBackup, updateSettings, useAppState, useSettings } from '../state/store';
 import styles from './Settings.module.css';
 
 const THEME_OPTIONS: { value: ThemeSetting; label: string }[] = [
@@ -46,6 +52,131 @@ function ThemeSection() {
   );
 }
 
+const ERROR_TEXT: Record<BackupErrorKind, string> = {
+  'not-json': uk.backup.errorNotJson,
+  'not-pick-cards': uk.backup.errorNotPickCards,
+  'unsupported-version': uk.backup.errorUnsupportedVersion,
+  invalid: uk.backup.errorInvalid,
+  'encrypted-unsupported': uk.backup.errorEncrypted,
+};
+
+const dateFormat = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'long' });
+
+function BackupSection() {
+  const { lastBackupAt } = useSettings();
+  const { cards } = useAppState();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<Backup | null>(null);
+  const [confirmReplace, setConfirmReplace] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function onFile(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    let text: string;
+    try {
+      text = await file.text();
+    } catch (error) {
+      console.error('Failed to read backup file', error);
+      showToast(uk.backup.readFailed);
+      return;
+    }
+    const result = parseBackup(text);
+    if (result.ok) setPending(result.backup);
+    else showToast(ERROR_TEXT[result.error], { durationMs: 7000 });
+  }
+
+  async function runImport(mode: 'merge' | 'replace'): Promise<void> {
+    if (!pending || busy) return;
+    const backup = pending;
+    setBusy(true);
+    setPending(null);
+    setConfirmReplace(false);
+    try {
+      const result = await importBackup(backup, mode);
+      if (result) {
+        const template = mode === 'replace' ? uk.backup.replaced : uk.backup.imported;
+        showToast(fillTemplate(template, { count: result.added }));
+      }
+    } catch (error) {
+      console.error('Failed to import backup', error);
+      showToast(uk.backup.importFailed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const preview = pending
+    ? planImport(pending, 'merge', { existingCards: cards, existingCoverIds: new Set() })
+    : null;
+
+  return (
+    <Section id="settings-backup" title={uk.backup.title}>
+      <div className={styles.group}>
+        <button
+          type="button"
+          className={styles.action}
+          disabled={busy}
+          onClick={() => void exportToFile()}
+        >
+          {uk.backup.export}
+        </button>
+        <button
+          type="button"
+          className={styles.action}
+          disabled={busy}
+          onClick={() => fileInput.current?.click()}
+        >
+          {uk.backup.import}
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => void onFile(event)}
+        />
+      </div>
+      <p className={styles.hint}>
+        {lastBackupAt === undefined
+          ? uk.backup.never
+          : fillTemplate(uk.backup.lastBackup, {
+              date: dateFormat.format(lastBackupAt).replace(/\s*р\.$/, ''),
+            })}
+      </p>
+      {pending && preview && !confirmReplace && (
+        <ImportPreviewDialog
+          title={fillTemplate(uk.backup.previewTitle, { count: pending.cards.length })}
+          text={
+            pending.cards.length === 0
+              ? uk.backup.previewEmpty
+              : fillTemplate(uk.backup.previewMerge, {
+                  added: preview.cards.length,
+                  skipped: preview.skipped,
+                })
+          }
+          canImport={pending.cards.length > 0}
+          onMerge={() => void runImport('merge')}
+          onReplace={() => setConfirmReplace(true)}
+          onCancel={() => setPending(null)}
+        />
+      )}
+      {pending && confirmReplace && (
+        <ConfirmDialog
+          title={uk.backup.replaceTitle}
+          text={uk.backup.replaceText}
+          confirmLabel={uk.backup.replaceConfirm}
+          cancelLabel={uk.backup.cancel}
+          onConfirm={() => void runImport('replace')}
+          onCancel={() => setConfirmReplace(false)}
+        />
+      )}
+    </Section>
+  );
+}
+
 export function Settings() {
   return (
     <main className={styles.settings}>
@@ -56,6 +187,7 @@ export function Settings() {
         <h1 className={styles.title}>{uk.settings.title}</h1>
       </header>
       <ThemeSection />
+      <BackupSection />
     </main>
   );
 }

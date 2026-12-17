@@ -1,6 +1,9 @@
 import { useMemo, useSyncExternalStore } from 'react';
+import { writeImport } from '../db/backup';
 import { deleteCard as dbDeleteCard, getAllCards, putCard, putCards } from '../db/cards';
-import { deleteCover, getCover, putCover } from '../db/covers';
+import { deleteCover, getAllCovers, getCover, putCover } from '../db/covers';
+import { blobToDataUrl, dataUrlToBlob } from '../backup/blob';
+import { buildBackup, planImport, type Backup, type BackupCover } from '../backup/format';
 import { getSettings, putSettings } from '../db/settings';
 import { uk } from '../i18n/uk';
 import { showToast } from '../components/toastStore';
@@ -170,6 +173,50 @@ export async function rememberColor(color: string): Promise<void> {
   const next = pushRecentColor(current, color);
   if (next.length === current.length && next.every((c, i) => c === current[i])) return;
   await updateSettings({ recentColors: next });
+}
+
+export async function exportBackup(): Promise<Backup> {
+  await writes;
+  const cards = sortByOrder(state.cards);
+  const used = new Set(cards.flatMap((c) => (c.coverImageId ? [c.coverImageId] : [])));
+  const covers: BackupCover[] = [];
+  for (const cover of await getAllCovers()) {
+    if (!used.has(cover.id)) continue;
+    const entry: BackupCover = { id: cover.id, data: await blobToDataUrl(cover.blob) };
+    if (cover.original) entry.original = await blobToDataUrl(cover.original);
+    covers.push(entry);
+  }
+  return buildBackup(cards, covers);
+}
+
+export interface ImportResult {
+  added: number;
+  skipped: number;
+}
+
+export async function importBackup(
+  backup: Backup,
+  mode: 'merge' | 'replace',
+): Promise<ImportResult | null> {
+  const existingCoverIds = new Set((await getAllCovers()).map((c) => c.id));
+  const plan = planImport(backup, mode, { existingCards: state.cards, existingCoverIds });
+  const covers: CoverImage[] = plan.covers.map((c) => {
+    const cover: CoverImage = { id: c.id, blob: dataUrlToBlob(c.data) };
+    if (c.original) cover.original = dataUrlToBlob(c.original);
+    return cover;
+  });
+  let written = false;
+  await persist(async () => {
+    await writeImport(plan.cards, covers, mode === 'replace');
+    if (mode === 'replace') {
+      removedCovers.clear();
+      setState({ cards: plan.cards });
+    } else {
+      setState({ cards: [...state.cards, ...plan.cards] });
+    }
+    written = true;
+  });
+  return written ? { added: plan.cards.length, skipped: plan.skipped } : null;
 }
 
 function subscribe(listener: () => void): () => void {

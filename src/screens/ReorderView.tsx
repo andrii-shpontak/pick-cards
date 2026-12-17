@@ -25,12 +25,10 @@ import { ArrowDownIcon, ArrowUpIcon, GripIcon, StarFilledIcon } from '../compone
 import { uk } from '../i18n/uk';
 import type { Card } from '../model/types';
 import { lastDigits, reorderGroup, splitFavorites } from '../state/selectors';
+import { fillTemplate } from '../lib/template';
 import { reorderCards, useCards } from '../state/store';
 import styles from './Home.module.css';
 import reorder from './ReorderView.module.css';
-
-const fill = (template: string, values: Record<string, string | number>): string =>
-  template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
 
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(
@@ -73,14 +71,14 @@ function Controls({
   return (
     <div className={reorder.controls}>
       <IconButton
-        label={fill(uk.home.moveUp, { name: card.name })}
+        label={fillTemplate(uk.home.moveUp, { name: card.name })}
         disabled={index === 0}
         onClick={() => onMove(index, index - 1)}
       >
         <ArrowUpIcon size={22} />
       </IconButton>
       <IconButton
-        label={fill(uk.home.moveDown, { name: card.name })}
+        label={fillTemplate(uk.home.moveDown, { name: card.name })}
         disabled={index === total - 1}
         onClick={() => onMove(index, index + 1)}
       >
@@ -90,7 +88,7 @@ function Controls({
         type="button"
         ref={setActivatorNodeRef}
         className={reorder.handle}
-        aria-label={fill(uk.home.dragHandle, { name: card.name })}
+        aria-label={fillTemplate(uk.home.dragHandle, { name: card.name })}
         {...attributes}
         {...listeners}
       >
@@ -193,11 +191,11 @@ function SortableGroup({ cards, strategy, as: Tag, className, onMove, children }
     return { name: card?.name ?? '', position, total: ids.length };
   };
   const announcements: Announcements = {
-    onDragStart: ({ active }) => fill(uk.home.dragStart, describe(active.id)),
+    onDragStart: ({ active }) => fillTemplate(uk.home.dragStart, describe(active.id)),
     onDragOver: ({ active, over }) =>
-      over ? fill(uk.home.dragOver, describe(active.id, over.id)) : undefined,
-    onDragEnd: ({ active, over }) => fill(uk.home.dragEnd, describe(active.id, over?.id)),
-    onDragCancel: ({ active }) => fill(uk.home.dragCancel, describe(active.id)),
+      over ? fillTemplate(uk.home.dragOver, describe(active.id, over.id)) : undefined,
+    onDragEnd: ({ active, over }) => fillTemplate(uk.home.dragEnd, describe(active.id, over?.id)),
+    onDragCancel: ({ active }) => fillTemplate(uk.home.dragCancel, describe(active.id)),
   };
 
   function handleDragEnd({ active, over }: DragEndEvent): void {
@@ -238,7 +236,7 @@ export default function ReorderView() {
       );
       if (changed.length === 0) return;
       setStatus(
-        fill(uk.home.moved, {
+        fillTemplate(uk.home.moved, {
           name: group[from]?.name ?? '',
           position: to + 1,
           total: group.length,
