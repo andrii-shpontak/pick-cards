@@ -2,19 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { Barcode } from '../components/Barcode';
 import { CardFace } from '../components/CardFace';
 import { IconButton } from '../components/IconButton';
-import { BackIcon } from '../components/icons';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { BackIcon, MoreIcon } from '../components/icons';
 import { showToast } from '../components/toastStore';
 import { uk } from '../i18n/uk';
 import { groupNumber } from '../lib/number';
 import { navigate } from '../router';
 import { lastDigits } from '../state/selectors';
-import { markUsed, useCard } from '../state/store';
+import { deleteCard, markUsed, restoreCard, useCard } from '../state/store';
 import { Cashier } from './Cashier';
 import styles from './CardView.module.css';
 
 export function CardView({ id }: { id: string }) {
   const card = useCard(id);
   const [cashierOpen, setCashierOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const usedFor = useRef<string | null>(null);
   const missing = card === undefined;
 
@@ -27,6 +32,27 @@ export function CardView({ id }: { id: string }) {
     usedFor.current = id;
     void markUsed(id);
   }, [id, missing]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointerDown(event: PointerEvent): void {
+      if (event.target instanceof Node && !menuRef.current?.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    }
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
 
   if (!card) return null;
 
@@ -42,12 +68,62 @@ export function CardView({ id }: { id: string }) {
     }
   }
 
+  async function remove(): Promise<void> {
+    if (!card) return;
+    const removed = card;
+    setConfirmingDelete(false);
+    navigate('/', { replace: true });
+    await deleteCard(removed.id);
+    showToast(uk.card.deleted, {
+      durationMs: 5000,
+      action: { label: uk.card.undo, onClick: () => void restoreCard(removed) },
+    });
+  }
+
   return (
     <main className={styles.page}>
       <header className={styles.top}>
         <IconButton label={uk.card.back} onClick={() => navigate('/', { replace: true })}>
           <BackIcon />
         </IconButton>
+        <div className={styles.topActions}>
+          <button
+            type="button"
+            className={styles.edit}
+            onClick={() => navigate(`/card/${encodeURIComponent(id)}/edit`)}
+          >
+            {uk.card.edit}
+          </button>
+          <div ref={menuRef} className={styles.menuWrap}>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className={styles.menuButton}
+              aria-label={uk.card.menu}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <MoreIcon />
+            </button>
+            {menuOpen ? (
+              <div className={styles.menu} role="menu" aria-label={uk.card.menu}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={styles.menuItem}
+                  autoFocus
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setConfirmingDelete(true);
+                  }}
+                >
+                  {uk.card.delete}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
       </header>
 
       <CardFace color={card.color} coverImageId={card.coverImageId} className={styles.face}>
@@ -85,6 +161,17 @@ export function CardView({ id }: { id: string }) {
           {uk.card.fullscreen}
         </button>
       </div>
+
+      {confirmingDelete ? (
+        <ConfirmDialog
+          title={uk.card.deleteTitle}
+          text={uk.card.deleteText}
+          confirmLabel={uk.card.delete}
+          cancelLabel={uk.card.deleteCancel}
+          onConfirm={() => void remove()}
+          onCancel={() => setConfirmingDelete(false)}
+        />
+      ) : null}
 
       {cashierOpen ? (
         <Cashier

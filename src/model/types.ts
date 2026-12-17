@@ -51,10 +51,12 @@ export interface Settings {
   pinLock: PinLock | null;
   persistentStorageGranted?: boolean;
   lastBackupAt?: number;
+  recentColors?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   onboardingDone: false,
   pinLock: null,
+  recentColors: [],
 };

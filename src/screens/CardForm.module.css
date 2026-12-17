@@ -213,3 +213,34 @@ textarea.input {
 .method:disabled {
   opacity: 0.6;
 }
+
+.coverRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coverThumb {
+  width: 76px;
+  aspect-ratio: 1.586;
+  object-fit: cover;
+  background: var(--line);
+  border-radius: 8px;
+}
+
+.coverButton,
+.coverAdd {
+  min-height: var(--tap);
+  padding: 0 14px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.coverAdd {
+  display: block;
+  width: 100%;
+  text-align: left;
+}

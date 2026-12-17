@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -16,20 +17,34 @@ import {
 } from '../barcode/formats';
 import { CardFace } from '../components/CardFace';
 import { ColorField } from '../components/ColorField';
+import { CoverCropper, type CroppedCover } from '../components/CoverCropper';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { IconButton } from '../components/IconButton';
 import { CameraIcon, CloseIcon, ImageIcon, KeyboardIcon } from '../components/icons';
+import { showToast } from '../components/toastStore';
 import { suggestStores } from '../data/stores';
 import { uk } from '../i18n/uk';
 import { PRESET_COLORS } from '../lib/palette';
-import type { BarcodeFormat, Card } from '../model/types';
+import { getCover } from '../db/covers';
+import type { BarcodeFormat, Card, CoverImage } from '../model/types';
 import { navigate } from '../router';
 import { takeScanDraft, type ScanDraft } from '../state/scanDraft';
-import { addCard } from '../state/store';
+import { useCoverUrl } from '../state/covers';
+import { addCard, rememberColor, updateCard, type CoverChange } from '../state/store';
 import styles from './CardForm.module.css';
 
 interface CardFormProps {
   initial?: Card;
+}
+
+type CoverDraft =
+  | { kind: 'unchanged' }
+  | { kind: 'removed' }
+  | { kind: 'new'; cover: CoverImage; previewUrl: string };
+
+interface CropSession {
+  source: Blob;
+  sourceIsOriginal: boolean;
 }
 
 interface FormValues {
@@ -162,22 +177,43 @@ export function CardForm({ initial }: CardFormProps) {
   const displayId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState(false);
+  const [coverDraft, setCoverDraft] = useState<CoverDraft>({ kind: 'unchanged' });
+  const [cropSession, setCropSession] = useState<CropSession | null>(null);
+  const storedCoverUrl = useCoverUrl(
+    coverDraft.kind === 'unchanged' ? initial?.coverImageId : undefined,
+  );
+  const coverUrl = coverDraft.kind === 'new' ? coverDraft.previewUrl : storedCoverUrl;
+  const hasCover =
+    coverDraft.kind === 'new' || (coverDraft.kind === 'unchanged' && !!initial?.coverImageId);
+
+  const previewUrlRef = useRef<string | null>(null);
+
+  useEffect(
+    () => () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    },
+    [],
+  );
 
   const format = values.format ?? guessFormat(values.number);
   const checksum = checksumStatus(values.number, format);
-  const dirty = (Object.keys(values) as (keyof FormValues)[]).some(
-    (key) => values[key] !== initialValues[key],
-  );
+  const dirty =
+    (Object.keys(values) as (keyof FormValues)[]).some(
+      (key) => values[key] !== initialValues[key],
+    ) || coverDraft.kind !== 'unchanged';
   const valid = values.name.trim() !== '' && values.number.trim() !== '';
 
   function set<K extends keyof FormValues>(key: K, value: FormValues[K]): void {
     setValues((current) => ({ ...current, [key]: value }));
   }
 
+  const exitPath = initial ? `/card/${encodeURIComponent(initial.id)}` : '/';
+
   function close(): void {
     if (dirty) setConfirmingExit(true);
-    else navigate('/', { replace: true });
+    else navigate(exitPath, { replace: true });
   }
 
   async function save(): Promise<void> {
@@ -185,16 +221,72 @@ export function CardForm({ initial }: CardFormProps) {
     setSaving(true);
     const note = values.note.trim();
     const displayNumber = values.displayNumber.trim();
-    const card = await addCard({
+    const fields = {
       name: values.name.trim(),
       number: normalizeNumber(values.number, format),
       format,
       color: values.color,
       favorite: values.favorite,
-      ...(displayNumber ? { displayNumber } : null),
-      ...(note ? { note } : null),
-    });
-    navigate(`/card/${encodeURIComponent(card.id)}`, { replace: true });
+    };
+    let coverChange: CoverChange | undefined;
+    if (coverDraft.kind === 'new') coverChange = { type: 'set', cover: coverDraft.cover };
+    else if (coverDraft.kind === 'removed' && initial?.coverImageId)
+      coverChange = { type: 'remove' };
+
+    const saved = initial
+      ? await updateCard(
+          initial.id,
+          { ...fields, displayNumber: displayNumber || undefined, note: note || undefined },
+          coverChange,
+        )
+      : await addCard(
+          {
+            ...fields,
+            ...(displayNumber ? { displayNumber } : null),
+            ...(note ? { note } : null),
+          },
+          coverChange,
+        );
+    if (!saved) {
+      setSaving(false);
+      return;
+    }
+    await rememberColor(values.color);
+    navigate(`/card/${encodeURIComponent(saved.id)}`, { replace: true });
+  }
+
+  function startCrop(file: Blob, sourceIsOriginal: boolean): void {
+    setCropSession({ source: file, sourceIsOriginal });
+  }
+
+  function handleCoverFile(event: ChangeEvent<HTMLInputElement>): void {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (file) startCrop(file, false);
+  }
+
+  async function reframe(): Promise<void> {
+    if (coverDraft.kind === 'new') {
+      const { cover } = coverDraft;
+      startCrop(cover.original ?? cover.blob, cover.original !== undefined);
+      return;
+    }
+    if (!initial?.coverImageId) return;
+    try {
+      const stored = await getCover(initial.coverImageId);
+      if (stored) startCrop(stored.original ?? stored.blob, stored.original !== undefined);
+    } catch (error) {
+      console.error('Failed to load cover', error);
+      showToast(uk.form.coverFailed);
+    }
+  }
+
+  function applyCrop({ blob, original }: CroppedCover): void {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    const previewUrl = URL.createObjectURL(blob);
+    previewUrlRef.current = previewUrl;
+    setCoverDraft({ kind: 'new', cover: { id: crypto.randomUUID(), blob, original }, previewUrl });
+    setCropSession(null);
   }
 
   async function handlePhoto(event: ChangeEvent<HTMLInputElement>): Promise<void> {
@@ -216,172 +308,225 @@ export function CardForm({ initial }: CardFormProps) {
     .slice(-4);
 
   return (
-    <main className={styles.page}>
-      <header className={styles.top}>
-        <IconButton label={uk.form.close} onClick={close}>
-          <CloseIcon />
-        </IconButton>
-        <h1 className={styles.title}>{uk.form.titleNew}</h1>
-        <button
-          type="button"
-          className={styles.save}
-          disabled={!valid || saving}
-          onClick={() => void save()}
-        >
-          {uk.form.save}
-        </button>
-      </header>
-
-      <div className={styles.preview}>
-        <CardFace color={values.color} className={styles.previewCard}>
-          <span className={styles.previewName}>{values.name.trim() || uk.form.previewName}</span>
-          {previewDigits ? (
-            <small className={styles.previewDigits}>•••• {previewDigits}</small>
-          ) : null}
-        </CardFace>
-      </div>
-
-      {initial ? null : (
-        <div className={styles.methods} role="group" aria-label={uk.form.methods}>
+    <>
+      <main className={styles.page} inert={cropSession !== null}>
+        <header className={styles.top}>
+          <IconButton label={uk.form.close} onClick={close}>
+            <CloseIcon />
+          </IconButton>
+          <h1 className={styles.title}>{initial ? uk.form.titleEdit : uk.form.titleNew}</h1>
           <button
             type="button"
-            className={styles.method}
-            onClick={() => navigate('/scan', { replace: true })}
+            className={styles.save}
+            disabled={!valid || saving}
+            onClick={() => void save()}
           >
-            <CameraIcon />
-            {uk.form.methodScan}
+            {uk.form.save}
           </button>
-          <button
-            type="button"
-            className={styles.method}
-            disabled={reading}
-            onClick={() => photoRef.current?.click()}
-          >
-            <ImageIcon />
-            {uk.form.methodPhoto}
-          </button>
-          <button type="button" className={styles.method} onClick={() => nameRef.current?.focus()}>
-            <KeyboardIcon />
-            {uk.form.methodManual}
-          </button>
+        </header>
+
+        <div className={styles.preview}>
+          <CardFace color={values.color} coverSrc={coverUrl} className={styles.previewCard}>
+            <span className={styles.previewName}>{values.name.trim() || uk.form.previewName}</span>
+            {previewDigits ? (
+              <small className={styles.previewDigits}>•••• {previewDigits}</small>
+            ) : null}
+          </CardFace>
+        </div>
+
+        {initial ? null : (
+          <div className={styles.methods} role="group" aria-label={uk.form.methods}>
+            <button
+              type="button"
+              className={styles.method}
+              onClick={() => navigate('/scan', { replace: true })}
+            >
+              <CameraIcon />
+              {uk.form.methodScan}
+            </button>
+            <button
+              type="button"
+              className={styles.method}
+              disabled={reading}
+              onClick={() => photoRef.current?.click()}
+            >
+              <ImageIcon />
+              {uk.form.methodPhoto}
+            </button>
+            <button
+              type="button"
+              className={styles.method}
+              onClick={() => nameRef.current?.focus()}
+            >
+              <KeyboardIcon />
+              {uk.form.methodManual}
+            </button>
+            <input
+              ref={photoRef}
+              type="file"
+              accept="image/*"
+              hidden
+              data-testid="photo-input"
+              onChange={(event) => void handlePhoto(event)}
+            />
+          </div>
+        )}
+
+        <NameField value={values.name} onChange={(name) => set('name', name)} inputRef={nameRef} />
+
+        <div className={styles.field}>
+          <label htmlFor={numberId} className={styles.label}>
+            {uk.form.number}
+          </label>
           <input
-            ref={photoRef}
+            id={numberId}
+            className={`${styles.input} ${styles.mono}`}
+            type="text"
+            value={values.number}
+            inputMode={isNumericFormat(format) ? 'numeric' : 'text'}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            required
+            aria-describedby={checksum === 'bad' ? `${numberId}-warn` : undefined}
+            onChange={(event) => set('number', event.target.value)}
+          />
+          {checksum === 'bad' ? (
+            <p id={`${numberId}-warn`} className={styles.warning} role="status">
+              {uk.form.checksumBad}
+            </p>
+          ) : null}
+        </div>
+
+        <div className={styles.field}>
+          <span className={styles.label}>{uk.form.color}</span>
+          <ColorField value={values.color} onChange={(color) => set('color', color)} />
+        </div>
+
+        <div className={styles.field}>
+          <span className={styles.label}>{uk.form.cover}</span>
+          {hasCover ? (
+            <div className={styles.coverRow}>
+              {coverUrl ? (
+                <img className={styles.coverThumb} src={coverUrl} alt={uk.form.coverPreviewAlt} />
+              ) : (
+                <span className={styles.coverThumb} />
+              )}
+              <button type="button" className={styles.coverButton} onClick={() => void reframe()}>
+                {uk.form.coverReframe}
+              </button>
+              <button
+                type="button"
+                className={styles.coverButton}
+                onClick={() => setCoverDraft({ kind: 'removed' })}
+              >
+                {uk.form.coverRemove}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className={styles.coverAdd}
+              onClick={() => coverInputRef.current?.click()}
+            >
+              + {uk.form.coverAdd}
+            </button>
+          )}
+          <input
+            ref={coverInputRef}
             type="file"
             accept="image/*"
             hidden
-            data-testid="photo-input"
-            onChange={(event) => void handlePhoto(event)}
+            data-testid="cover-input"
+            onChange={handleCoverFile}
           />
         </div>
-      )}
 
-      <NameField value={values.name} onChange={(name) => set('name', name)} inputRef={nameRef} />
-
-      <div className={styles.field}>
-        <label htmlFor={numberId} className={styles.label}>
-          {uk.form.number}
-        </label>
-        <input
-          id={numberId}
-          className={`${styles.input} ${styles.mono}`}
-          type="text"
-          value={values.number}
-          inputMode={isNumericFormat(format) ? 'numeric' : 'text'}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          required
-          aria-describedby={checksum === 'bad' ? `${numberId}-warn` : undefined}
-          onChange={(event) => set('number', event.target.value)}
-        />
-        {checksum === 'bad' ? (
-          <p id={`${numberId}-warn`} className={styles.warning} role="status">
-            {uk.form.checksumBad}
-          </p>
-        ) : null}
-      </div>
-
-      <div className={styles.field}>
-        <span className={styles.label}>{uk.form.color}</span>
-        <ColorField value={values.color} onChange={(color) => set('color', color)} />
-      </div>
-
-      <div className={styles.field}>
-        <label htmlFor={noteId} className={styles.label}>
-          {uk.form.note}
-        </label>
-        <textarea
-          id={noteId}
-          className={styles.input}
-          rows={3}
-          value={values.note}
-          placeholder={uk.form.notePlaceholder}
-          onChange={(event) => set('note', event.target.value)}
-        />
-      </div>
-
-      <div className={styles.switchRow}>
-        <span id={`${noteId}-fav`}>{uk.form.favorite}</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={values.favorite}
-          aria-labelledby={`${noteId}-fav`}
-          className={values.favorite ? styles.switchOn : styles.switchOff}
-          onClick={() => set('favorite', !values.favorite)}
-        >
-          <span className={styles.knob} />
-        </button>
-      </div>
-
-      <details className={styles.advanced}>
-        <summary className={styles.summary}>{uk.form.advanced}</summary>
         <div className={styles.field}>
-          <label htmlFor={formatId} className={styles.label}>
-            {uk.form.format}
+          <label htmlFor={noteId} className={styles.label}>
+            {uk.form.note}
           </label>
-          <select
-            id={formatId}
+          <textarea
+            id={noteId}
             className={styles.input}
-            value={format}
-            onChange={(event) => {
-              const chosen = FORMAT_OPTIONS.find((option) => option.value === event.target.value);
-              if (chosen) set('format', chosen.value);
-            }}
-          >
-            {FORMAT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor={displayId} className={styles.label}>
-            {uk.form.displayNumber}
-          </label>
-          <input
-            id={displayId}
-            className={`${styles.input} ${styles.mono}`}
-            type="text"
-            value={values.displayNumber}
-            autoComplete="off"
-            onChange={(event) => set('displayNumber', event.target.value)}
+            rows={3}
+            value={values.note}
+            placeholder={uk.form.notePlaceholder}
+            onChange={(event) => set('note', event.target.value)}
           />
-          <p className={styles.hint}>{uk.form.displayNumberHint}</p>
         </div>
-      </details>
 
-      {confirmingExit ? (
-        <ConfirmDialog
-          title={uk.form.discardTitle}
-          text={uk.form.discardText}
-          confirmLabel={uk.form.discardConfirm}
-          cancelLabel={uk.form.discardCancel}
-          onConfirm={() => navigate('/', { replace: true })}
-          onCancel={() => setConfirmingExit(false)}
+        <div className={styles.switchRow}>
+          <span id={`${noteId}-fav`}>{uk.form.favorite}</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={values.favorite}
+            aria-labelledby={`${noteId}-fav`}
+            className={values.favorite ? styles.switchOn : styles.switchOff}
+            onClick={() => set('favorite', !values.favorite)}
+          >
+            <span className={styles.knob} />
+          </button>
+        </div>
+
+        <details className={styles.advanced}>
+          <summary className={styles.summary}>{uk.form.advanced}</summary>
+          <div className={styles.field}>
+            <label htmlFor={formatId} className={styles.label}>
+              {uk.form.format}
+            </label>
+            <select
+              id={formatId}
+              className={styles.input}
+              value={format}
+              onChange={(event) => {
+                const chosen = FORMAT_OPTIONS.find((option) => option.value === event.target.value);
+                if (chosen) set('format', chosen.value);
+              }}
+            >
+              {FORMAT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={displayId} className={styles.label}>
+              {uk.form.displayNumber}
+            </label>
+            <input
+              id={displayId}
+              className={`${styles.input} ${styles.mono}`}
+              type="text"
+              value={values.displayNumber}
+              autoComplete="off"
+              onChange={(event) => set('displayNumber', event.target.value)}
+            />
+            <p className={styles.hint}>{uk.form.displayNumberHint}</p>
+          </div>
+        </details>
+
+        {confirmingExit ? (
+          <ConfirmDialog
+            title={uk.form.discardTitle}
+            text={uk.form.discardText}
+            confirmLabel={uk.form.discardConfirm}
+            cancelLabel={uk.form.discardCancel}
+            onConfirm={() => navigate(exitPath, { replace: true })}
+            onCancel={() => setConfirmingExit(false)}
+          />
+        ) : null}
+      </main>
+      {cropSession ? (
+        <CoverCropper
+          source={cropSession.source}
+          sourceIsOriginal={cropSession.sourceIsOriginal}
+          onCancel={() => setCropSession(null)}
+          onDone={applyCrop}
         />
       ) : null}
-    </main>
+    </>
   );
 }

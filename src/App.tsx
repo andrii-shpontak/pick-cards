@@ -3,14 +3,23 @@ import { CardForm } from './screens/CardForm';
 import { CardView } from './screens/CardView';
 import { Home } from './screens/Home';
 import { Settings } from './screens/Settings';
-import { useRoute } from './router';
+import { navigate, useRoute } from './router';
 import { ToastHost } from './components/ToastHost';
 import { UpdateToast } from './components/UpdateToast';
 import { uk } from './i18n/uk';
 import { setTheme } from './lib/theme';
-import { useAppState } from './state/store';
+import { useAppState, useCard } from './state/store';
 
 const Scanner = lazy(() => import('./screens/Scanner').then((m) => ({ default: m.Scanner })));
+
+function EditCard({ id }: { id: string }) {
+  const card = useCard(id);
+  const missing = card === undefined;
+  useEffect(() => {
+    if (missing) navigate('/', { replace: true });
+  }, [missing]);
+  return card ? <CardForm key={card.id} initial={card} /> : null;
+}
 
 function Routes() {
   const { segments } = useRoute();
@@ -27,7 +36,8 @@ function Routes() {
       return <CardForm />;
     case 'card': {
       const id = segments[1];
-      return id ? <CardView id={id} /> : <Home />;
+      if (!id) return <Home />;
+      return segments[2] === 'edit' ? <EditCard id={id} /> : <CardView id={id} />;
     }
     default:
       return <Home />;

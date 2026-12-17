@@ -7,12 +7,14 @@ import styles from './CardFace.module.css';
 interface CardFaceProps {
   color: string;
   coverImageId?: string;
+  coverSrc?: string | null;
   className?: string;
   children?: ReactNode;
 }
 
-export function CardFace({ color, coverImageId, className, children }: CardFaceProps) {
-  const coverUrl = useCoverUrl(coverImageId);
+export function CardFace({ color, coverImageId, coverSrc, className, children }: CardFaceProps) {
+  const storedUrl = useCoverUrl(coverSrc ? undefined : coverImageId);
+  const coverUrl = coverSrc ?? storedUrl;
   const style: CSSProperties = {
     backgroundColor: color,
     color: coverUrl ? '#ffffff' : readableTextColor(color),
