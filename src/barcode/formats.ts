@@ -78,6 +78,10 @@ export function isLinear(format: BarcodeFormat): boolean {
   return LINEAR.includes(format);
 }
 
+export function isSquare(format: BarcodeFormat): boolean {
+  return format === 'qrcode' || format === 'aztec' || format === 'datamatrix';
+}
+
 const NUMERIC_FORMATS: readonly BarcodeFormat[] = ['ean13', 'ean8', 'upca', 'upce', 'itf'];
 
 export function isNumericFormat(format: BarcodeFormat): boolean {
