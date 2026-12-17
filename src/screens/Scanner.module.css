@@ -1,0 +1,130 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.frameWrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.frame {
+  width: min(78vw, 360px);
+  aspect-ratio: 1.4;
+  border: 3px solid var(--accent);
+  border-radius: 18px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.6);
+}
+
+.top {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 14px) 0
+    calc(var(--safe-left) + 14px);
+}
+
+.round,
+.roundOn {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+}
+
+.roundOn {
+  color: #000;
+  background: #fff;
+}
+
+.bottom {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 0 16px calc(var(--safe-bottom) + 24px);
+}
+
+.hint {
+  font-size: 14px;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.primary,
+.secondary {
+  min-width: 200px;
+  min-height: var(--tap);
+  padding: 0 20px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+
+.primary {
+  color: #16161a;
+  background: var(--accent);
+}
+
+.secondary {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.panel {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 22px calc(var(--safe-bottom) + 24px);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.panel p {
+  margin-top: 8px;
+}
+
+.panelTitle {
+  font-size: 22px;
+}
+
+.platform {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame {
+    transition: border-color 200ms ease;
+  }
+}

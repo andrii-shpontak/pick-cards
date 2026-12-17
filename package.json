@@ -13,11 +13,13 @@
     "check:licenses": "node scripts/check-licenses.mjs"
   },
   "dependencies": {
+    "barcode-detector": "^3.2.6",
     "bwip-js": "^4.11.4",
     "idb": "^8.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "workbox-window": "^7.4.1"
+    "workbox-window": "^7.4.1",
+    "zxing-wasm": "3.1.9"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

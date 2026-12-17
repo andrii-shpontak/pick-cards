@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { CardForm } from './screens/CardForm';
 import { CardView } from './screens/CardView';
 import { Home } from './screens/Home';
@@ -10,11 +10,19 @@ import { uk } from './i18n/uk';
 import { setTheme } from './lib/theme';
 import { useAppState } from './state/store';
 
+const Scanner = lazy(() => import('./screens/Scanner').then((m) => ({ default: m.Scanner })));
+
 function Routes() {
   const { segments } = useRoute();
   switch (segments[0]) {
     case 'settings':
       return <Settings />;
+    case 'scan':
+      return (
+        <Suspense fallback={null}>
+          <Scanner />
+        </Suspense>
+      );
     case 'add':
       return <CardForm />;
     case 'card': {
