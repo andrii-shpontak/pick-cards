@@ -89,13 +89,22 @@
   padding: 16px 18px;
 }
 
-.primary {
+.primary,
+.secondary {
   flex: 1;
   min-height: 48px;
   border-radius: 12px;
   font-weight: 700;
+}
+
+.primary {
   background: var(--accent);
   color: #16161a;
+}
+
+.secondary {
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .topActions {

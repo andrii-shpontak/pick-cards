@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import { duplicateKey } from '../backup/format';
+import { Barcode } from '../components/Barcode';
+import { CardFace } from '../components/CardFace';
+import { showToast } from '../components/toastStore';
+import { uk } from '../i18n/uk';
+import { groupNumber } from '../lib/number';
+import { navigate } from '../router';
+import { decodeShare } from '../share/link';
+import { addCard, useCards, useSettings } from '../state/store';
+import styles from './ImportCard.module.css';
+
+export function ImportCard({ param }: { param: string }) {
+  const cards = useCards();
+  const settings = useSettings();
+  const [busy, setBusy] = useState(false);
+  const payload = decodeShare(param);
+
+  if (!payload) {
+    return (
+      <main className={styles.page}>
+        <h1 className={styles.title}>{uk.importCard.brokenTitle}</h1>
+        <p className={styles.text} role="alert">
+          {uk.importCard.brokenText}
+        </p>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.primary}
+            onClick={() => navigate('/', { replace: true })}
+          >
+            {uk.importCard.home}
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  const incoming = { number: payload.num, format: payload.f };
+  const existing = cards.find((card) => duplicateKey(card) === duplicateKey(incoming));
+  const shownNumber = payload.dn ?? payload.num;
+  const hasBarcode = payload.f !== 'none';
+
+  async function add(): Promise<void> {
+    if (!payload || busy) return;
+    setBusy(true);
+    try {
+      const card = await addCard({
+        name: payload.n,
+        number: payload.num,
+        format: payload.f,
+        color: payload.c,
+        ...(payload.dn ? { displayNumber: payload.dn } : null),
+        ...(payload.note ? { note: payload.note } : null),
+      });
+      navigate(`/card/${encodeURIComponent(card.id)}`, { replace: true });
+    } catch {
+      setBusy(false);
+      showToast(uk.importCard.addFailed);
+    }
+  }
+
+  return (
+    <main className={styles.page}>
+      <h1 className={styles.title}>{uk.importCard.title}</h1>
+
+      <CardFace color={payload.c} className={styles.face}>
+        <span className={styles.name}>{payload.n}</span>
+        <small className={styles.digits}>•••• {shownNumber.replace(/\s+/g, '').slice(-4)}</small>
+      </CardFace>
+
+      {hasBarcode ? (
+        <div className={styles.plate}>
+          <Barcode value={payload.num} format={payload.f} />
+        </div>
+      ) : null}
+
+      <p className={styles.number}>{groupNumber(shownNumber)}</p>
+
+      {payload.note ? (
+        <p className={styles.note}>
+          <span className={styles.noteLabel}>{uk.importCard.note}</span>
+          {payload.note}
+        </p>
+      ) : null}
+
+      {existing ? (
+        <p className={styles.duplicate} role="status">
+          {uk.importCard.duplicate}
+        </p>
+      ) : null}
+
+      <div className={styles.actions}>
+        {existing ? (
+          <button
+            type="button"
+            className={styles.primary}
+            onClick={() => navigate(`/card/${encodeURIComponent(existing.id)}`, { replace: true })}
+          >
+            {uk.importCard.openExisting}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={styles.primary}
+            disabled={busy}
+            onClick={() => void add()}
+          >
+            {uk.importCard.add}
+          </button>
+        )}
+        <button
+          type="button"
+          className={styles.secondary}
+          onClick={() => navigate('/', { replace: true })}
+        >
+          {uk.importCard.cancel}
+        </button>
+      </div>
+
+      {settings.onboardingDone ? null : (
+        <a className={styles.intro} href="#/intro">
+          {uk.importCard.firstTime}
+        </a>
+      )}
+    </main>
+  );
+}
