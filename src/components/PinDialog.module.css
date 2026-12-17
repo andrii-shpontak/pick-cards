@@ -1,0 +1,11 @@
+.dialog {
+  max-width: 340px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  outline: none;
+}
+
+.cancel {
+  width: 100%;
+  margin-top: 16px;
+}

@@ -25,6 +25,7 @@ import { showToast } from '../components/toastStore';
 import { suggestStores } from '../data/stores';
 import { uk } from '../i18n/uk';
 import { PRESET_COLORS } from '../lib/palette';
+import { suppressAutoLockForPicker } from '../state/pickerSuppression';
 import { getCover } from '../db/covers';
 import type { BarcodeFormat, Card, CoverImage } from '../model/types';
 import { navigate } from '../router';
@@ -348,7 +349,10 @@ export function CardForm({ initial }: CardFormProps) {
               type="button"
               className={styles.method}
               disabled={reading}
-              onClick={() => photoRef.current?.click()}
+              onClick={() => {
+                suppressAutoLockForPicker(photoRef.current);
+                photoRef.current?.click();
+              }}
             >
               <ImageIcon />
               {uk.form.methodPhoto}
@@ -427,7 +431,10 @@ export function CardForm({ initial }: CardFormProps) {
             <button
               type="button"
               className={styles.coverAdd}
-              onClick={() => coverInputRef.current?.click()}
+              onClick={() => {
+                suppressAutoLockForPicker(coverInputRef.current);
+                coverInputRef.current?.click();
+              }}
             >
               + {uk.form.coverAdd}
             </button>

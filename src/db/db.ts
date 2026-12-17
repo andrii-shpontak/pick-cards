@@ -1,13 +1,14 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Card, CoverImage, Settings } from '../model/types';
+import type { EncryptedCard, EncryptedCover } from './encrypted';
 
 export const DB_NAME = 'pick-cards';
 export const DB_VERSION = 1;
 export const SETTINGS_KEY = 'app';
 
 export interface PickCardsDB extends DBSchema {
-  cards: { key: string; value: Card };
-  covers: { key: string; value: CoverImage };
+  cards: { key: string; value: Card | EncryptedCard };
+  covers: { key: string; value: CoverImage | EncryptedCover };
   settings: { key: string; value: Settings };
 }
 

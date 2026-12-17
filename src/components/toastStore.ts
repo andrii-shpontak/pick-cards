@@ -31,6 +31,11 @@ export function dismissToast(id: number): void {
   emit();
 }
 
+export function dismissAllToasts(): void {
+  toasts = [];
+  emit();
+}
+
 export function showToast(message: string, options: ToastOptions = {}): number {
   const id = nextId++;
   toasts = [...toasts, { id, message, action: options.action }];

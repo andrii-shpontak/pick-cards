@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { suppressAutoLockForPicker } from '../state/pickerSuppression';
 import { firstResult, getDetector, type Detector } from '../barcode/scan/detector';
 import { signalScanned } from '../barcode/scan/feedback';
 import { readPhoto } from '../barcode/scan/photo';
@@ -222,7 +223,10 @@ export function Scanner() {
             <button
               type="button"
               className={styles.primary}
-              onClick={() => photoInputRef.current?.click()}
+              onClick={() => {
+                suppressAutoLockForPicker(photoInputRef.current);
+                photoInputRef.current?.click();
+              }}
             >
               {uk.scanner.pickPhoto}
             </button>

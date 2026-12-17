@@ -1,0 +1,94 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { uk } from '../i18n/uk';
+import { PinPad } from './PinPad';
+import styles from './ConfirmDialog.module.css';
+import pinStyles from './PinDialog.module.css';
+
+interface PinDialogProps {
+  title: string;
+  text: string;
+  repeat?: boolean;
+  busyLabel?: string;
+  onSubmit: (pin: string) => Promise<string | null>;
+  onCancel: () => void;
+}
+
+export function PinDialog({
+  title,
+  text,
+  repeat = false,
+  busyLabel,
+  onSubmit,
+  onCancel,
+}: PinDialogProps) {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCancelRef = useRef(onCancel);
+  const [first, setFirst] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+
+  useEffect(() => {
+    busyRef.current = busy;
+  }, [busy]);
+
+  useEffect(() => {
+    onCancelRef.current = onCancel;
+  }, [onCancel]);
+
+  useEffect(() => {
+    const previous = document.activeElement;
+    dialogRef.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement) previous.focus();
+    };
+  }, []);
+
+  async function handle(pin: string): Promise<string | null> {
+    if (!repeat) return onSubmit(pin);
+    if (first === null) {
+      setFirst(pin);
+      return null;
+    }
+    if (pin !== first) {
+      setFirst(null);
+      return uk.pin.mismatch;
+    }
+    return onSubmit(pin);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      // A running re-encryption cannot be abandoned half-way from the UI.
+      if (!busyRef.current) onCancelRef.current();
+    }
+  }
+
+  return (
+    <div className={styles.backdrop} onKeyDown={handleKeyDown}>
+      <div
+        ref={dialogRef}
+        className={`${styles.dialog} ${pinStyles.dialog}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
+        <h2 id={titleId} className={styles.title}>
+          {repeat && first !== null ? uk.pin.repeatTitle : title}
+        </h2>
+        <p className={styles.text}>{text}</p>
+        <PinPad onSubmit={handle} busyLabel={busyLabel} onBusyChange={setBusy} />
+        <button
+          type="button"
+          className={`${styles.cancel} ${pinStyles.cancel}`}
+          disabled={busy}
+          onClick={onCancel}
+        >
+          {uk.pin.cancel}
+        </button>
+      </div>
+    </div>
+  );
+}

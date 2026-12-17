@@ -4,13 +4,15 @@ import { CardView } from './screens/CardView';
 import { Home } from './screens/Home';
 import { ImportCard } from './screens/ImportCard';
 import { Intro } from './screens/Intro';
+import { LockScreen } from './screens/LockScreen';
 import { Settings } from './screens/Settings';
 import { navigate, useRoute } from './router';
 import { ToastHost } from './components/ToastHost';
 import { UpdateToast } from './components/UpdateToast';
 import { uk } from './i18n/uk';
 import { setTheme } from './lib/theme';
-import { useAppState, useCard, useSettings } from './state/store';
+import { useAutoLock } from './state/autoLock';
+import { resumeIfUnprotected, useAppState, useCard, useSettings } from './state/store';
 
 const Scanner = lazy(() => import('./screens/Scanner').then((m) => ({ default: m.Scanner })));
 
@@ -62,8 +64,23 @@ export function App() {
     setTheme(settings.theme);
   }, [settings.theme]);
 
+  useAutoLock();
+
+  const unprotected = status === 'locked' && !settings.pinLock;
+  useEffect(() => {
+    if (unprotected) void resumeIfUnprotected();
+  }, [unprotected]);
+
   if (status === 'loading') return null;
   if (status === 'error') return <main role="alert">{uk.errors.loadFailed}</main>;
+
+  if (status === 'locked')
+    return (
+      <>
+        <LockScreen />
+        <ToastHost />
+      </>
+    );
 
   return (
     <>

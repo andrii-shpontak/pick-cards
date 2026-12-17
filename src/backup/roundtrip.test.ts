@@ -59,7 +59,7 @@ describe('backup round trip', () => {
     await loadApp();
 
     const parsed = parseBackup(text);
-    if (!parsed.ok) throw new Error('parse failed');
+    if (!parsed.ok || !('backup' in parsed)) throw new Error('parse failed');
     const result = await importBackup(parsed.backup, 'replace');
     expect(result).toEqual({ added: 2, skipped: 0 });
 

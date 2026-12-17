@@ -153,3 +153,10 @@ export const ShareIosIcon = (p: IconProps) => (
     <path d="M12 15V3M8 7l4-4 4 4M7 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
   </Svg>
 );
+
+export const BackspaceIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M9 5h10a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z" />
+    <path d="M12.5 9.5l5 5M17.5 9.5l-5 5" />
+  </Svg>
+);
