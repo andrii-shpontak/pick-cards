@@ -1,4 +1,4 @@
-import { uk } from '../i18n/uk';
+import type { Messages } from '../i18n';
 import type { BarcodeFormat } from '../model/types';
 
 export interface FormatOption {
@@ -23,10 +23,9 @@ export const FORMAT_ORDER: readonly BarcodeFormat[] = [
   'none',
 ];
 
-export const FORMAT_OPTIONS: readonly FormatOption[] = FORMAT_ORDER.map((value) => ({
-  value,
-  label: uk.formats[value],
-}));
+export function formatOptions(messages: Messages): FormatOption[] {
+  return FORMAT_ORDER.map((value) => ({ value, label: messages.formats[value] }));
+}
 
 export type BwipBcid =
   | 'ean13'

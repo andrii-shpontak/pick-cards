@@ -7,7 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
-import { uk } from '../i18n/uk';
+import { getT, useT } from '../i18n';
 import { RotateIcon } from './icons';
 import {
   decodeDownscaled,
@@ -47,6 +47,7 @@ const ZOOM_STEP = 0.25;
 const KEY_PAN_STEP = 24;
 
 export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: CoverCropperProps) {
+  const t = useT();
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -77,7 +78,7 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
       },
       (error: unknown) => {
         console.error('Failed to decode cover photo', error);
-        showToast(uk.cropper.failed);
+        showToast(getT().cropper.failed);
         if (!cancelled) onCancelRef.current();
       },
     );
@@ -222,7 +223,7 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
       onDone({ blob, original });
     } catch (error) {
       console.error('Failed to render cover', error);
-      showToast(uk.form.coverFailed);
+      showToast(t.form.coverFailed);
       setBusy(false);
     }
   }
@@ -232,7 +233,7 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
-      aria-label={uk.cropper.title}
+      aria-label={t.cropper.title}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
@@ -242,16 +243,16 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
     >
       <header className={styles.top}>
         <button type="button" className={styles.textButton} onClick={onCancel} autoFocus>
-          {uk.cropper.cancel}
+          {t.cropper.cancel}
         </button>
-        <h2 className={styles.title}>{uk.cropper.title}</h2>
+        <h2 className={styles.title}>{t.cropper.title}</h2>
         <button
           type="button"
           className={styles.done}
           disabled={!ready || busy}
           onClick={() => void finish()}
         >
-          {uk.cropper.done}
+          {t.cropper.done}
         </button>
       </header>
 
@@ -260,7 +261,7 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
         className={styles.stage}
         role="application"
         tabIndex={0}
-        aria-label={uk.cropper.area}
+        aria-label={t.cropper.area}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
@@ -269,14 +270,14 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
         onKeyDown={onKeyDown}
       >
         <canvas ref={canvasRef} className={styles.canvas} />
-        {ready ? null : <p className={styles.loading}>{uk.cropper.loading}</p>}
+        {ready ? null : <p className={styles.loading}>{t.cropper.loading}</p>}
       </div>
 
       <div className={styles.controls}>
         <button
           type="button"
           className={styles.round}
-          aria-label={uk.cropper.zoomOut}
+          aria-label={t.cropper.zoomOut}
           disabled={!ready}
           onClick={() => zoomBy(-ZOOM_STEP)}
         >
@@ -285,7 +286,7 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
         <input
           type="range"
           className={styles.range}
-          aria-label={uk.cropper.zoom}
+          aria-label={t.cropper.zoom}
           min={1}
           max={MAX_ZOOM}
           step={0.01}
@@ -299,7 +300,7 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
         <button
           type="button"
           className={styles.round}
-          aria-label={uk.cropper.zoomIn}
+          aria-label={t.cropper.zoomIn}
           disabled={!ready}
           onClick={() => zoomBy(ZOOM_STEP)}
         >
@@ -308,14 +309,14 @@ export function CoverCropper({ source, sourceIsOriginal, onCancel, onDone }: Cov
         <button
           type="button"
           className={styles.rotate}
-          aria-label={uk.cropper.rotate}
+          aria-label={t.cropper.rotate}
           disabled={!ready}
           onClick={() => setTurns((current) => (current + 1) % 4)}
         >
-          <RotateIcon size={18} /> {uk.cropper.rotateLabel}
+          <RotateIcon size={18} /> {t.cropper.rotateLabel}
         </button>
       </div>
-      <p className={styles.hint}>{uk.cropper.hint}</p>
+      <p className={styles.hint}>{t.cropper.hint}</p>
     </div>
   );
 }

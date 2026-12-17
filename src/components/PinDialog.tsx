@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { PinPad } from './PinPad';
 import styles from './ConfirmDialog.module.css';
 import pinStyles from './PinDialog.module.css';
@@ -21,6 +21,7 @@ export function PinDialog({
   onSubmit,
   onCancel,
 }: PinDialogProps) {
+  const t = useT();
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCancelRef = useRef(onCancel);
@@ -52,7 +53,7 @@ export function PinDialog({
     }
     if (pin !== first) {
       setFirst(null);
-      return uk.pin.mismatch;
+      return t.pin.mismatch;
     }
     return onSubmit(pin);
   }
@@ -90,7 +91,7 @@ export function PinDialog({
         tabIndex={-1}
       >
         <h2 id={titleId} className={styles.title}>
-          {repeat && first !== null ? uk.pin.repeatTitle : title}
+          {repeat && first !== null ? t.pin.repeatTitle : title}
         </h2>
         <p className={styles.text}>{text}</p>
         <PinPad onSubmit={handle} busyLabel={busyLabel} onBusyChange={setBusy} />
@@ -100,7 +101,7 @@ export function PinDialog({
           disabled={busy}
           onClick={onCancel}
         >
-          {uk.pin.cancel}
+          {t.pin.cancel}
         </button>
       </div>
     </div>

@@ -6,7 +6,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ShareSheet } from '../components/ShareSheet';
 import { BackIcon, MoreIcon } from '../components/icons';
 import { showToast } from '../components/toastStore';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { fillTemplate } from '../lib/template';
 import { groupNumber } from '../lib/number';
 import { navigate } from '../router';
@@ -17,6 +17,7 @@ import { Cashier } from './Cashier';
 import styles from './CardView.module.css';
 
 export function CardView({ id }: { id: string }) {
+  const t = useT();
   const card = useCard(id);
   const [cashierOpen, setCashierOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,9 +67,9 @@ export function CardView({ id }: { id: string }) {
   async function copyNumber(): Promise<void> {
     try {
       await navigator.clipboard.writeText(card?.number ?? '');
-      showToast(uk.card.copied);
+      showToast(t.card.copied);
     } catch {
-      showToast(uk.card.copyFailed);
+      showToast(t.card.copyFailed);
     }
   }
 
@@ -78,16 +79,16 @@ export function CardView({ id }: { id: string }) {
     setConfirmingDelete(false);
     navigate('/', { replace: true });
     await deleteCard(removed.id);
-    showToast(uk.card.deleted, {
+    showToast(t.card.deleted, {
       durationMs: 5000,
-      action: { label: uk.card.undo, onClick: () => void restoreCard(removed) },
+      action: { label: t.card.undo, onClick: () => void restoreCard(removed) },
     });
   }
 
   return (
     <main className={styles.page}>
       <header className={styles.top}>
-        <IconButton label={uk.card.back} onClick={() => navigate('/', { replace: true })}>
+        <IconButton label={t.card.back} onClick={() => navigate('/', { replace: true })}>
           <BackIcon />
         </IconButton>
         <div className={styles.topActions}>
@@ -96,14 +97,14 @@ export function CardView({ id }: { id: string }) {
             className={styles.edit}
             onClick={() => navigate(`/card/${encodeURIComponent(id)}/edit`, { fromCard: true })}
           >
-            {uk.card.edit}
+            {t.card.edit}
           </button>
           <div ref={menuRef} className={styles.menuWrap}>
             <button
               ref={menuButtonRef}
               type="button"
               className={styles.menuButton}
-              aria-label={uk.card.menu}
+              aria-label={t.card.menu}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((open) => !open)}
@@ -111,7 +112,7 @@ export function CardView({ id }: { id: string }) {
               <MoreIcon />
             </button>
             {menuOpen ? (
-              <div className={styles.menu} role="menu" aria-label={uk.card.menu}>
+              <div className={styles.menu} role="menu" aria-label={t.card.menu}>
                 <button
                   type="button"
                   role="menuitem"
@@ -122,7 +123,7 @@ export function CardView({ id }: { id: string }) {
                     setConfirmingDelete(true);
                   }}
                 >
-                  {uk.card.delete}
+                  {t.card.delete}
                 </button>
               </div>
             ) : null}
@@ -140,19 +141,19 @@ export function CardView({ id }: { id: string }) {
           <button
             type="button"
             className={styles.plate}
-            aria-label={uk.card.openFullscreen}
+            aria-label={t.card.openFullscreen}
             onClick={() => setCashierOpen(true)}
           >
             <Barcode value={card.number} format={card.format} />
           </button>
-          <p className={styles.hint}>{uk.card.hint}</p>
+          <p className={styles.hint}>{t.card.hint}</p>
         </>
       ) : null}
 
       <button
         type="button"
         className={hasBarcode ? styles.number : styles.numberBig}
-        aria-label={`${groupNumber(shownNumber)}. ${uk.card.copyNumber}`}
+        aria-label={`${groupNumber(shownNumber)}. ${t.card.copyNumber}`}
         onClick={() => void copyNumber()}
       >
         {groupNumber(shownNumber)}
@@ -166,22 +167,22 @@ export function CardView({ id }: { id: string }) {
           className={styles.secondary}
           onClick={() => {
             if (fitsShareLimit(card)) setSharing(true);
-            else showToast(uk.share.tooLong);
+            else showToast(t.share.tooLong);
           }}
         >
-          {uk.card.share}
+          {t.card.share}
         </button>
         <button type="button" className={styles.primary} onClick={() => setCashierOpen(true)}>
-          {uk.card.fullscreen}
+          {t.card.fullscreen}
         </button>
       </div>
 
       {confirmingDelete ? (
         <ConfirmDialog
-          title={uk.card.deleteTitle}
-          text={uk.card.deleteText}
-          confirmLabel={uk.card.delete}
-          cancelLabel={uk.card.deleteCancel}
+          title={t.card.deleteTitle}
+          text={t.card.deleteText}
+          confirmLabel={t.card.delete}
+          cancelLabel={t.card.deleteCancel}
           onConfirm={() => void remove()}
           onCancel={() => setConfirmingDelete(false)}
         />
@@ -189,12 +190,12 @@ export function CardView({ id }: { id: string }) {
 
       {sharing ? (
         <ShareSheet
-          title={uk.card.share}
+          title={t.card.share}
           url={shareUrl(card)}
           shareTitle={card.name}
-          shareText={fillTemplate(uk.card.shareText, { name: card.name })}
-          warning={uk.card.shareWarning}
-          footnote={uk.card.shareFootnote}
+          shareText={fillTemplate(t.card.shareText, { name: card.name })}
+          warning={t.card.shareWarning}
+          footnote={t.card.shareFootnote}
           onClose={() => setSharing(false)}
         />
       ) : null}

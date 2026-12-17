@@ -1,6 +1,6 @@
 import { isLinear } from '../barcode/formats';
 import { useBarcode } from '../barcode/useBarcode';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import type { BarcodeFormat } from '../model/types';
 import styles from './Barcode.module.css';
 
@@ -12,6 +12,7 @@ interface BarcodeProps {
 }
 
 export function Barcode({ value, format, size = 'compact', className }: BarcodeProps) {
+  const t = useT();
   const state = useBarcode(value, format);
   const sizeClass =
     size === 'compact' ? styles.compact : isLinear(format) ? styles.cashierLinear : styles.cashier;
@@ -25,7 +26,7 @@ export function Barcode({ value, format, size = 'compact', className }: BarcodeP
         src={barcode.dataUrl}
         width={barcode.width}
         height={barcode.height}
-        alt={uk.barcode.alt}
+        alt={t.barcode.alt}
         draggable={false}
       />
     );
@@ -35,7 +36,7 @@ export function Barcode({ value, format, size = 'compact', className }: BarcodeP
       className={`${classes} ${styles.message}`}
       role={state.status === 'error' ? 'alert' : 'status'}
     >
-      {state.status === 'error' ? uk.barcode.renderError : uk.barcode.loading}
+      {state.status === 'error' ? t.barcode.renderError : t.barcode.loading}
     </div>
   );
 }

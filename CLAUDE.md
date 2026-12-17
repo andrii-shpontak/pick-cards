@@ -4,7 +4,7 @@ Read `SPEC.md` (in Ukrainian) before doing anything. It is the source of truth. 
 
 ## Rules
 - Stack: Vite + React + TypeScript (strict) + vite-plugin-pwa. Keep dependencies minimal.
-- All UI text is Ukrainian and lives in `src/i18n/uk.ts`. No hardcoded UI strings in components.
+- All UI text lives in `src/i18n` (`uk.ts` is the source, `en.ts` mirrors it). No hardcoded UI strings in components.
 - Code comments and console/log messages: English only.
 - No network requests besides loading the app itself. No analytics, no CDNs, no remote fonts.
 - Vite `base` is `/pick-cards/`. Use hash routing.

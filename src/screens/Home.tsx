@@ -10,7 +10,7 @@ import {
   StarFilledIcon,
   StarOutlineIcon,
 } from '../components/icons';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { currentInstallPlatform } from '../lib/platform';
 import { navigate } from '../router';
 import { filterCards, lastDigits, splitFavorites } from '../state/selectors';
@@ -26,6 +26,7 @@ const BACKUP_REMINDER_MS = 30 * 24 * 60 * 60 * 1000;
 let reminderDismissed = false;
 
 function BackupBanner() {
+  const t = useT();
   const { lastBackupAt } = useSettings();
   const [dismissed, setDismissed] = useState(reminderDismissed);
   const [now] = useState(() => Date.now());
@@ -34,12 +35,12 @@ function BackupBanner() {
   }
   return (
     <div className={styles.banner} role="status">
-      <span className={styles.bannerText}>{uk.backup.bannerText}</span>
+      <span className={styles.bannerText}>{t.backup.bannerText}</span>
       <button type="button" className={styles.bannerAction} onClick={() => void exportToFile()}>
-        {uk.backup.bannerAction}
+        {t.backup.bannerAction}
       </button>
       <IconButton
-        label={uk.backup.bannerClose}
+        label={t.backup.bannerClose}
         onClick={() => {
           reminderDismissed = true;
           setDismissed(true);
@@ -54,17 +55,18 @@ function BackupBanner() {
 let iosHintDismissed = false;
 
 function IosInstallBanner() {
+  const t = useT();
   const [platform] = useState(currentInstallPlatform);
   const [dismissed, setDismissed] = useState(iosHintDismissed);
   if (dismissed || platform !== 'ios') return null;
   return (
     <div className={styles.banner} role="status">
-      <span className={styles.bannerText}>{uk.iosBanner.text}</span>
+      <span className={styles.bannerText}>{t.iosBanner.text}</span>
       <a className={styles.bannerAction} href="#/intro?slide=3">
-        {uk.iosBanner.action}
+        {t.iosBanner.action}
       </a>
       <IconButton
-        label={uk.iosBanner.close}
+        label={t.iosBanner.close}
         onClick={() => {
           iosHintDismissed = true;
           setDismissed(true);
@@ -101,6 +103,7 @@ function Tile({ card, onLongPress }: { card: Card; onLongPress: () => void }) {
 }
 
 function Row({ card, onLongPress }: { card: Card; onLongPress: () => void }) {
+  const t = useT();
   const press = useLongPress(onLongPress);
   return (
     <li className={styles.item}>
@@ -117,7 +120,7 @@ function Row({ card, onLongPress }: { card: Card; onLongPress: () => void }) {
         </span>
       </button>
       <IconButton
-        label={card.favorite ? uk.home.removeFavorite : uk.home.addFavorite}
+        label={card.favorite ? t.home.removeFavorite : t.home.addFavorite}
         aria-pressed={card.favorite}
         className={card.favorite ? styles.starOn : undefined}
         onClick={() => void toggleFavorite(card.id)}
@@ -160,6 +163,7 @@ function EmptyIllustration() {
 }
 
 export function Home() {
+  const t = useT();
   const cards = useCards();
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
@@ -195,48 +199,48 @@ export function Home() {
         {reordering ? (
           <>
             <h1 className={styles.logo}>
-              {uk.app.wordmark[0]}
-              <b>{uk.app.wordmark[1]}</b>
-              {uk.app.wordmark[2]}
+              {t.app.wordmark[0]}
+              <b>{t.app.wordmark[1]}</b>
+              {t.app.wordmark[2]}
             </h1>
             <button type="button" className={styles.done} onClick={() => setReordering(false)}>
-              {uk.home.reorderDone}
+              {t.home.reorderDone}
             </button>
           </>
         ) : searching ? (
           <div className={styles.searchBar}>
-            <h1 className={styles.visuallyHidden}>{uk.app.name}</h1>
+            <h1 className={styles.visuallyHidden}>{t.app.name}</h1>
             <SearchIcon size={20} />
             <input
               className={styles.searchInput}
               type="search"
               autoFocus
               value={query}
-              placeholder={uk.home.searchPlaceholder}
-              aria-label={uk.home.search}
+              placeholder={t.home.searchPlaceholder}
+              aria-label={t.home.search}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') closeSearch();
               }}
             />
-            <IconButton label={uk.home.searchClose} onClick={closeSearch}>
+            <IconButton label={t.home.searchClose} onClick={closeSearch}>
               <CloseIcon size={22} />
             </IconButton>
           </div>
         ) : (
           <>
             <h1 className={styles.logo}>
-              {uk.app.wordmark[0]}
-              <b>{uk.app.wordmark[1]}</b>
-              {uk.app.wordmark[2]}
+              {t.app.wordmark[0]}
+              <b>{t.app.wordmark[1]}</b>
+              {t.app.wordmark[2]}
             </h1>
             <div className={styles.icons}>
               {!empty && (
-                <IconButton label={uk.home.search} onClick={() => setSearching(true)}>
+                <IconButton label={t.home.search} onClick={() => setSearching(true)}>
                   <SearchIcon />
                 </IconButton>
               )}
-              <IconButton label={uk.home.settings} onClick={() => navigate('/settings')}>
+              <IconButton label={t.home.settings} onClick={() => navigate('/settings')}>
                 <SettingsIcon />
               </IconButton>
             </div>
@@ -250,15 +254,15 @@ export function Home() {
       {empty ? (
         <section className={styles.empty}>
           <EmptyIllustration />
-          <h2 className={styles.title}>{uk.home.emptyTitle}</h2>
-          <p className={styles.text}>{uk.home.emptyText}</p>
+          <h2 className={styles.title}>{t.home.emptyTitle}</h2>
+          <p className={styles.text}>{t.home.emptyText}</p>
           <button type="button" className={styles.primary} onClick={() => navigate('/add')}>
-            {uk.home.emptyAction}
+            {t.home.emptyAction}
           </button>
         </section>
       ) : visible.length === 0 ? (
         <p className={styles.noResults} role="status">
-          {uk.home.searchEmpty}
+          {t.home.searchEmpty}
         </p>
       ) : reordering ? (
         <Suspense fallback={null}>
@@ -270,11 +274,11 @@ export function Home() {
             <section aria-labelledby="favorites-title">
               <div className={styles.secRow}>
                 <h2 id="favorites-title" className={styles.sec}>
-                  {uk.home.favorites}
+                  {t.home.favorites}
                 </h2>
                 {rest.length === 0 && (
                   <button type="button" className={styles.reorderButton} onClick={startReorder}>
-                    {uk.home.reorder}
+                    {t.home.reorder}
                   </button>
                 )}
               </div>
@@ -289,10 +293,10 @@ export function Home() {
             <section aria-labelledby="all-title">
               <div className={styles.secRow}>
                 <h2 id="all-title" className={styles.sec}>
-                  {uk.home.allCards}
+                  {t.home.allCards}
                 </h2>
                 <button type="button" className={styles.reorderButton} onClick={startReorder}>
-                  {uk.home.reorder}
+                  {t.home.reorder}
                 </button>
               </div>
               <ul className={styles.list}>
@@ -309,7 +313,7 @@ export function Home() {
         <button
           type="button"
           className={styles.fab}
-          aria-label={uk.home.addCard}
+          aria-label={t.home.addCard}
           onClick={() => navigate('/add')}
         >
           <PlusIcon size={30} />

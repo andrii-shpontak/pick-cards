@@ -22,7 +22,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { CardAvatar, CardFace } from '../components/CardFace';
 import { IconButton } from '../components/IconButton';
 import { ArrowDownIcon, ArrowUpIcon, GripIcon, StarFilledIcon } from '../components/icons';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import type { Card } from '../model/types';
 import { lastDigits, reorderGroup, splitFavorites } from '../state/selectors';
 import { fillTemplate } from '../lib/template';
@@ -72,17 +72,18 @@ function Controls({
   listeners,
   setActivatorNodeRef,
 }: ControlsProps) {
+  const t = useT();
   return (
     <div className={reorder.controls}>
       <IconButton
-        label={fillTemplate(uk.home.moveUp, { name: card.name })}
+        label={fillTemplate(t.home.moveUp, { name: card.name })}
         disabled={index === 0 || blockUp}
         onClick={() => onMove(index, index - 1)}
       >
         <ArrowUpIcon size={22} />
       </IconButton>
       <IconButton
-        label={fillTemplate(uk.home.moveDown, { name: card.name })}
+        label={fillTemplate(t.home.moveDown, { name: card.name })}
         disabled={index === total - 1 || blockDown}
         onClick={() => onMove(index, index + 1)}
       >
@@ -92,7 +93,7 @@ function Controls({
         type="button"
         ref={setActivatorNodeRef}
         className={reorder.handle}
-        aria-label={fillTemplate(uk.home.dragHandle, { name: card.name })}
+        aria-label={fillTemplate(t.home.dragHandle, { name: card.name })}
         {...attributes}
         {...listeners}
       >
@@ -182,6 +183,7 @@ interface GroupProps {
 }
 
 function SortableGroup({ cards, strategy, as: Tag, className, onMove, children }: GroupProps) {
+  const t = useT();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -195,11 +197,11 @@ function SortableGroup({ cards, strategy, as: Tag, className, onMove, children }
     return { name: card?.name ?? '', position, total: ids.length };
   };
   const announcements: Announcements = {
-    onDragStart: ({ active }) => fillTemplate(uk.home.dragStart, describe(active.id)),
+    onDragStart: ({ active }) => fillTemplate(t.home.dragStart, describe(active.id)),
     onDragOver: ({ active, over }) =>
-      over ? fillTemplate(uk.home.dragOver, describe(active.id, over.id)) : undefined,
-    onDragEnd: ({ active, over }) => fillTemplate(uk.home.dragEnd, describe(active.id, over?.id)),
-    onDragCancel: ({ active }) => fillTemplate(uk.home.dragCancel, describe(active.id)),
+      over ? fillTemplate(t.home.dragOver, describe(active.id, over.id)) : undefined,
+    onDragEnd: ({ active, over }) => fillTemplate(t.home.dragEnd, describe(active.id, over?.id)),
+    onDragCancel: ({ active }) => fillTemplate(t.home.dragCancel, describe(active.id)),
   };
 
   function handleDragEnd({ active, over }: DragEndEvent): void {
@@ -214,7 +216,7 @@ function SortableGroup({ cards, strategy, as: Tag, className, onMove, children }
       onDragEnd={handleDragEnd}
       accessibility={{
         announcements,
-        screenReaderInstructions: { draggable: uk.home.dragInstructions },
+        screenReaderInstructions: { draggable: t.home.dragInstructions },
       }}
     >
       <SortableContext items={ids} strategy={strategy}>
@@ -225,6 +227,7 @@ function SortableGroup({ cards, strategy, as: Tag, className, onMove, children }
 }
 
 export default function ReorderView() {
+  const t = useT();
   const cards = useCards();
   const { tiles, rest } = useMemo(() => splitFavorites(cards), [cards]);
   const reducedMotion = usePrefersReducedMotion();
@@ -240,7 +243,7 @@ export default function ReorderView() {
       );
       if (changed.length === 0) return;
       setStatus(
-        fillTemplate(uk.home.moved, {
+        fillTemplate(t.home.moved, {
           name: group[from]?.name ?? '',
           position: to + 1,
           total: group.length,
@@ -287,7 +290,7 @@ export default function ReorderView() {
       {tiles.length > 0 && (
         <section aria-labelledby="favorites-title">
           <h2 id="favorites-title" className={styles.sec}>
-            {uk.home.favorites}
+            {t.home.favorites}
           </h2>
           <SortableGroup
             cards={tiles}
@@ -304,7 +307,7 @@ export default function ReorderView() {
         <section aria-labelledby="all-title">
           <div className={styles.secRow}>
             <h2 id="all-title" className={styles.sec}>
-              {uk.home.allCards}
+              {t.home.allCards}
             </h2>
           </div>
           <SortableGroup

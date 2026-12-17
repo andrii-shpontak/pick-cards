@@ -5,7 +5,7 @@ import { deleteCover, getAllCovers, getCover, putCover } from '../db/covers';
 import { blobToDataUrl, dataUrlToBlob } from '../backup/blob';
 import { buildBackup, planImport, type Backup, type BackupCover } from '../backup/format';
 import { getSettings, putSettings } from '../db/settings';
-import { uk } from '../i18n/uk';
+import { getT } from '../i18n';
 import { pushRecentColor } from '../lib/color';
 import {
   DEFAULT_SETTINGS,
@@ -63,7 +63,7 @@ export function serialize<T>(task: () => Promise<T>): Promise<T> {
 function persist(write: () => Promise<void>): Promise<void> {
   return serialize(write).catch((error: unknown) => {
     console.error('Failed to persist app data', error);
-    showToast(uk.errors.saveFailed);
+    showToast(getT().errors.saveFailed);
   });
 }
 
@@ -318,7 +318,7 @@ export async function importBackup(
   return written ? { added: plan.cards.length, skipped: plan.skipped } : null;
 }
 
-function subscribe(listener: () => void): () => void {
+export function subscribeAppState(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
@@ -330,7 +330,7 @@ function getSnapshot(): AppState {
 export const getAppState = getSnapshot;
 
 export function useAppState(): AppState {
-  return useSyncExternalStore(subscribe, getSnapshot);
+  return useSyncExternalStore(subscribeAppState, getSnapshot);
 }
 
 export function useCards(): Card[] {

@@ -10,7 +10,7 @@ import {
 } from 'react';
 import {
   checksumStatus,
-  FORMAT_OPTIONS,
+  formatOptions,
   guessFormat,
   isNumericFormat,
   normalizeNumber,
@@ -23,7 +23,7 @@ import { IconButton } from '../components/IconButton';
 import { CameraIcon, CloseIcon, ImageIcon, KeyboardIcon } from '../components/icons';
 import { showToast } from '../components/toastStore';
 import { suggestStores } from '../data/stores';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { PRESET_COLORS } from '../lib/palette';
 import { suppressAutoLockForPicker } from '../state/pickerSuppression';
 import { getCover } from '../db/covers';
@@ -77,6 +77,7 @@ function NameField({
   onChange: (name: string) => void;
   inputRef: Ref<HTMLInputElement>;
 }) {
+  const t = useT();
   const inputId = useId();
   const listId = useId();
   const [focused, setFocused] = useState(false);
@@ -116,7 +117,7 @@ function NameField({
   return (
     <div className={styles.field}>
       <label htmlFor={inputId} className={styles.label}>
-        {uk.form.name}
+        {t.form.name}
       </label>
       <input
         ref={inputRef}
@@ -144,7 +145,7 @@ function NameField({
       <ul
         id={listId}
         role="listbox"
-        aria-label={uk.form.suggestions}
+        aria-label={t.form.suggestions}
         className={styles.suggestions}
         hidden={!open}
       >
@@ -167,6 +168,8 @@ function NameField({
 }
 
 export function CardForm({ initial }: CardFormProps) {
+  const t = useT();
+  const formatChoices = formatOptions(t);
   const [boot] = useState<{ draft: ScanDraft | null; snapshot: FormSnapshot | null }>(() =>
     initial
       ? { draft: null, snapshot: null }
@@ -359,7 +362,7 @@ export function CardForm({ initial }: CardFormProps) {
       if (stored) startCrop(stored.original ?? stored.blob, stored.original !== undefined);
     } catch (error) {
       console.error('Failed to load cover', error);
-      showToast(uk.form.coverFailed);
+      showToast(t.form.coverFailed);
     }
   }
 
@@ -382,7 +385,7 @@ export function CardForm({ initial }: CardFormProps) {
       if (result) setValues((current) => ({ ...current, ...result }));
     } catch (error) {
       console.error('Failed to read photo', error);
-      showToast(uk.form.photoFailed);
+      showToast(t.form.photoFailed);
     } finally {
       setReading(false);
     }
@@ -396,23 +399,23 @@ export function CardForm({ initial }: CardFormProps) {
     <>
       <main className={styles.page} inert={cropSession !== null}>
         <header className={styles.top}>
-          <IconButton label={uk.form.close} onClick={close}>
+          <IconButton label={t.form.close} onClick={close}>
             <CloseIcon />
           </IconButton>
-          <h1 className={styles.title}>{initial ? uk.form.titleEdit : uk.form.titleNew}</h1>
+          <h1 className={styles.title}>{initial ? t.form.titleEdit : t.form.titleNew}</h1>
           <button
             type="button"
             className={styles.save}
             disabled={!valid || saving}
             onClick={() => void save()}
           >
-            {uk.form.save}
+            {t.form.save}
           </button>
         </header>
 
         <div className={styles.preview}>
           <CardFace color={values.color} coverSrc={coverUrl} className={styles.previewCard}>
-            <span className={styles.previewName}>{values.name.trim() || uk.form.previewName}</span>
+            <span className={styles.previewName}>{values.name.trim() || t.form.previewName}</span>
             {previewDigits ? (
               <small className={styles.previewDigits}>•••• {previewDigits}</small>
             ) : null}
@@ -420,7 +423,7 @@ export function CardForm({ initial }: CardFormProps) {
         </div>
 
         {initial ? null : (
-          <div className={styles.methods} role="group" aria-label={uk.form.methods}>
+          <div className={styles.methods} role="group" aria-label={t.form.methods}>
             <button
               type="button"
               className={styles.method}
@@ -433,7 +436,7 @@ export function CardForm({ initial }: CardFormProps) {
               }}
             >
               <CameraIcon />
-              {uk.form.methodScan}
+              {t.form.methodScan}
             </button>
             <button
               type="button"
@@ -445,7 +448,7 @@ export function CardForm({ initial }: CardFormProps) {
               }}
             >
               <ImageIcon />
-              {uk.form.methodPhoto}
+              {t.form.methodPhoto}
             </button>
             <button
               type="button"
@@ -453,7 +456,7 @@ export function CardForm({ initial }: CardFormProps) {
               onClick={() => nameRef.current?.focus()}
             >
               <KeyboardIcon />
-              {uk.form.methodManual}
+              {t.form.methodManual}
             </button>
             <input
               ref={photoRef}
@@ -470,7 +473,7 @@ export function CardForm({ initial }: CardFormProps) {
 
         <div className={styles.field}>
           <label htmlFor={numberId} className={styles.label}>
-            {uk.form.number}
+            {t.form.number}
           </label>
           <input
             id={numberId}
@@ -488,34 +491,34 @@ export function CardForm({ initial }: CardFormProps) {
           />
           {checksum === 'bad' ? (
             <p id={`${numberId}-warn`} className={styles.warning} role="status">
-              {uk.form.checksumBad}
+              {t.form.checksumBad}
             </p>
           ) : null}
         </div>
 
         <div className={styles.field}>
-          <span className={styles.label}>{uk.form.color}</span>
+          <span className={styles.label}>{t.form.color}</span>
           <ColorField value={values.color} onChange={(color) => set('color', color)} />
         </div>
 
         <div className={styles.field}>
-          <span className={styles.label}>{uk.form.cover}</span>
+          <span className={styles.label}>{t.form.cover}</span>
           {hasCover ? (
             <div className={styles.coverRow}>
               {coverUrl ? (
-                <img className={styles.coverThumb} src={coverUrl} alt={uk.form.coverPreviewAlt} />
+                <img className={styles.coverThumb} src={coverUrl} alt={t.form.coverPreviewAlt} />
               ) : (
                 <span className={styles.coverThumb} />
               )}
               <button type="button" className={styles.coverButton} onClick={() => void reframe()}>
-                {uk.form.coverReframe}
+                {t.form.coverReframe}
               </button>
               <button
                 type="button"
                 className={styles.coverButton}
                 onClick={() => setCoverDraft({ kind: 'removed' })}
               >
-                {uk.form.coverRemove}
+                {t.form.coverRemove}
               </button>
             </div>
           ) : (
@@ -527,7 +530,7 @@ export function CardForm({ initial }: CardFormProps) {
                 coverInputRef.current?.click();
               }}
             >
-              + {uk.form.coverAdd}
+              + {t.form.coverAdd}
             </button>
           )}
           <input
@@ -542,7 +545,7 @@ export function CardForm({ initial }: CardFormProps) {
 
         <div className={styles.field}>
           <label htmlFor={noteId} className={styles.label}>
-            {uk.form.note}
+            {t.form.note}
           </label>
           <textarea
             id={noteId}
@@ -550,13 +553,13 @@ export function CardForm({ initial }: CardFormProps) {
             rows={3}
             maxLength={MAX_NOTE}
             value={values.note}
-            placeholder={uk.form.notePlaceholder}
+            placeholder={t.form.notePlaceholder}
             onChange={(event) => set('note', event.target.value)}
           />
         </div>
 
         <div className={styles.switchRow}>
-          <span id={`${noteId}-fav`}>{uk.form.favorite}</span>
+          <span id={`${noteId}-fav`}>{t.form.favorite}</span>
           <button
             type="button"
             role="switch"
@@ -570,21 +573,21 @@ export function CardForm({ initial }: CardFormProps) {
         </div>
 
         <details className={styles.advanced}>
-          <summary className={styles.summary}>{uk.form.advanced}</summary>
+          <summary className={styles.summary}>{t.form.advanced}</summary>
           <div className={styles.field}>
             <label htmlFor={formatId} className={styles.label}>
-              {uk.form.format}
+              {t.form.format}
             </label>
             <select
               id={formatId}
               className={styles.input}
               value={format}
               onChange={(event) => {
-                const chosen = FORMAT_OPTIONS.find((option) => option.value === event.target.value);
+                const chosen = formatChoices.find((option) => option.value === event.target.value);
                 if (chosen) set('format', chosen.value);
               }}
             >
-              {FORMAT_OPTIONS.map((option) => (
+              {formatChoices.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -593,7 +596,7 @@ export function CardForm({ initial }: CardFormProps) {
           </div>
           <div className={styles.field}>
             <label htmlFor={displayId} className={styles.label}>
-              {uk.form.displayNumber}
+              {t.form.displayNumber}
             </label>
             <input
               id={displayId}
@@ -604,16 +607,16 @@ export function CardForm({ initial }: CardFormProps) {
               autoComplete="off"
               onChange={(event) => set('displayNumber', event.target.value)}
             />
-            <p className={styles.hint}>{uk.form.displayNumberHint}</p>
+            <p className={styles.hint}>{t.form.displayNumberHint}</p>
           </div>
         </details>
 
         {confirmingExit ? (
           <ConfirmDialog
-            title={uk.form.discardTitle}
-            text={uk.form.discardText}
-            confirmLabel={uk.form.discardConfirm}
-            cancelLabel={uk.form.discardCancel}
+            title={t.form.discardTitle}
+            text={t.form.discardText}
+            confirmLabel={t.form.discardConfirm}
+            cancelLabel={t.form.discardCancel}
             onConfirm={() => leave(exitPath)}
             onCancel={() => setConfirmingExit(false)}
           />

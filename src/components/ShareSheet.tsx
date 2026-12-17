@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useBarcode } from '../barcode/useBarcode';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { QR_MAX_URL_LENGTH } from '../share/link';
 import { showToast } from './toastStore';
 import styles from './ShareSheet.module.css';
@@ -20,17 +20,18 @@ function isAbort(error: unknown): boolean {
 }
 
 function QrImage({ url }: { url: string }) {
+  const t = useT();
   const qr = useBarcode(url, 'qrcode');
   return qr.status === 'ready' ? (
     <img
       className={styles.qrImage}
       src={qr.barcode.dataUrl}
-      alt={uk.share.qrAlt}
+      alt={t.share.qrAlt}
       draggable={false}
     />
   ) : (
     <p className={styles.qrMessage} role={qr.status === 'error' ? 'alert' : 'status'}>
-      {qr.status === 'error' ? uk.barcode.renderError : uk.barcode.loading}
+      {qr.status === 'error' ? t.barcode.renderError : t.barcode.loading}
     </p>
   );
 }
@@ -44,6 +45,7 @@ export function ShareSheet({
   footnote,
   onClose,
 }: ShareSheetProps) {
+  const t = useT();
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -95,7 +97,7 @@ export function ShareSheet({
   async function copy(): Promise<void> {
     try {
       await navigator.clipboard.writeText(url);
-      showToast(uk.share.copied);
+      showToast(t.share.copied);
     } catch {
       setManual(true);
     }
@@ -118,21 +120,21 @@ export function ShareSheet({
             <QrImage url={url} />
           ) : (
             <p className={styles.qrMessage} role="status">
-              {uk.share.qrTooLong}
+              {t.share.qrTooLong}
             </p>
           )}
         </div>
-        {qrFits ? <p className={styles.hint}>{uk.share.qrHint}</p> : null}
+        {qrFits ? <p className={styles.hint}>{t.share.qrHint}</p> : null}
         {manual ? (
           <>
             <p className={styles.hint} role="alert">
-              {uk.share.manualCopy}
+              {t.share.manualCopy}
             </p>
             <input
               className={styles.link}
               readOnly
               value={url}
-              aria-label={uk.share.linkLabel}
+              aria-label={t.share.linkLabel}
               onFocus={(event) => event.currentTarget.select()}
               autoFocus
             />
@@ -141,7 +143,7 @@ export function ShareSheet({
         <div className={styles.actions}>
           {canShare ? (
             <button type="button" className={styles.primary} onClick={() => void send()}>
-              {uk.share.send}
+              {t.share.send}
             </button>
           ) : null}
           <button
@@ -149,13 +151,13 @@ export function ShareSheet({
             className={canShare ? styles.secondary : styles.primary}
             onClick={() => void copy()}
           >
-            {uk.share.copy}
+            {t.share.copy}
           </button>
         </div>
         {warning ? <p className={styles.warning}>{warning}</p> : null}
         {footnote ? <p className={styles.footnote}>{footnote}</p> : null}
         <button ref={closeRef} type="button" className={styles.close} onClick={onClose}>
-          {uk.share.close}
+          {t.share.close}
         </button>
       </div>
     </div>

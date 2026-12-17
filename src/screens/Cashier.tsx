@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isLinear } from '../barcode/formats';
 import { useBarcode } from '../barcode/useBarcode';
 import { Barcode } from '../components/Barcode';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { groupNumber } from '../lib/number';
 import type { BarcodeFormat } from '../model/types';
 import styles from './Cashier.module.css';
@@ -74,6 +74,7 @@ function useFullscreen(): void {
 }
 
 export function Cashier({ value, format, displayNumber, onClose }: CashierProps) {
+  const t = useT();
   const portrait = usePortrait();
   const state = useBarcode(value, format);
   const hasBarcode = format !== 'none';
@@ -124,7 +125,7 @@ export function Cashier({ value, format, displayNumber, onClose }: CashierProps)
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
-      aria-label={uk.card.openFullscreen}
+      aria-label={t.card.openFullscreen}
       onClick={requestClose}
       onPointerDown={(event) => {
         swipeStart.current = event.clientY;
@@ -135,7 +136,7 @@ export function Cashier({ value, format, displayNumber, onClose }: CashierProps)
         if (start !== null && event.clientY - start > SWIPE_CLOSE_PX) requestClose();
       }}
     >
-      <p className={styles.hint}>{uk.cashier.hint}</p>
+      <p className={styles.hint}>{t.cashier.hint}</p>
       <div className={styles.stage}>
         <div className={rotated ? styles.boxRotated : styles.box}>
           {hasBarcode ? (
@@ -149,7 +150,7 @@ export function Cashier({ value, format, displayNumber, onClose }: CashierProps)
         </div>
       </div>
       <button type="button" className={styles.close} onClick={requestClose} autoFocus>
-        {uk.cashier.close}
+        {t.cashier.close}
       </button>
     </div>
   );

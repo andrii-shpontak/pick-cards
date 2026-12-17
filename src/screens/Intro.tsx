@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FeatherIcon, NoStoreIcon, OfflineIcon, ShareIosIcon } from '../components/icons';
-import { uk } from '../i18n/uk';
+import { useT, type Messages } from '../i18n';
 import { promptInstall, useCanInstall } from '../lib/install';
 import { currentInstallPlatform } from '../lib/platform';
 import { readPersisted } from '../lib/storage';
@@ -18,6 +18,7 @@ const SWIPE_MIN_PX = 48;
 const PERK_ICONS = [NoStoreIcon, OfflineIcon, FeatherIcon];
 
 function InstallInstructions() {
+  const t = useT();
   const [platform] = useState(currentInstallPlatform);
   const canInstall = useCanInstall();
   const [accepted, setAccepted] = useState(false);
@@ -25,7 +26,7 @@ function InstallInstructions() {
   if (platform === 'standalone' || accepted) {
     return (
       <p className={styles.installBox} role="status">
-        {uk.intro.install.installed}
+        {t.intro.install.installed}
       </p>
     );
   }
@@ -35,9 +36,9 @@ function InstallInstructions() {
       <div className={styles.installBox}>
         <p className={styles.iosStep}>
           <ShareIosIcon size={22} />
-          <span>{uk.intro.install.iosSteps}</span>
+          <span>{t.intro.install.iosSteps}</span>
         </p>
-        <p className={styles.warning}>{uk.intro.install.iosWarning}</p>
+        <p className={styles.warning}>{t.intro.install.iosWarning}</p>
       </div>
     );
   }
@@ -54,17 +55,18 @@ function InstallInstructions() {
             })
           }
         >
-          {uk.intro.install.installButton}
+          {t.intro.install.installButton}
         </button>
       ) : (
-        <p>{uk.intro.install.menuHint}</p>
+        <p>{t.intro.install.menuHint}</p>
       )}
     </div>
   );
 }
 
 function InstallSlide() {
-  const { install } = uk.intro;
+  const t = useT();
+  const { install } = t.intro;
   return (
     <>
       <h1 className={styles.title}>{install.title}</h1>
@@ -96,6 +98,7 @@ function InstallSlide() {
 }
 
 function PersistRequest() {
+  const t = useT();
   const [status, setStatus] = useState<'idle' | 'granted' | 'denied' | 'unsupported'>('idle');
 
   useEffect(() => {
@@ -109,9 +112,9 @@ function PersistRequest() {
   }, []);
 
   const message = {
-    granted: uk.settings.storageGranted,
-    denied: uk.settings.storageDenied,
-    unsupported: uk.settings.storageUnsupported,
+    granted: t.settings.storageGranted,
+    denied: t.settings.storageDenied,
+    unsupported: t.settings.storageUnsupported,
   };
 
   return (
@@ -122,7 +125,7 @@ function PersistRequest() {
           className={styles.secondary}
           onClick={() => void requestPersistentStorage().then(setStatus)}
         >
-          {uk.intro.backup.persistButton}
+          {t.intro.backup.persistButton}
         </button>
       )}
       {status === 'idle' ? null : (
@@ -134,8 +137,8 @@ function PersistRequest() {
   );
 }
 
-function slideBody(index: number) {
-  const { intro } = uk;
+function slideBody(index: number, t: Messages) {
+  const { intro } = t;
   switch (index) {
     case 0:
       return (
@@ -165,8 +168,8 @@ function slideBody(index: number) {
     default:
       return (
         <>
-          <h1 className={styles.title}>{uk.disclaimer.title}</h1>
-          {uk.disclaimer.paragraphs.map((text) => (
+          <h1 className={styles.title}>{t.disclaimer.title}</h1>
+          {t.disclaimer.paragraphs.map((text) => (
             <p key={text} className={styles.text}>
               {text}
             </p>
@@ -178,6 +181,7 @@ function slideBody(index: number) {
 }
 
 export function Intro() {
+  const t = useT();
   const { query } = useRoute();
   const [index, setIndex] = useState(() => {
     const requested = Math.trunc(Number(query.slide));
@@ -232,7 +236,7 @@ export function Intro() {
               <div className={styles.illus}>
                 <IntroIllustration index={i} />
               </div>
-              {slideBody(i)}
+              {slideBody(i, t)}
             </section>
           ))}
         </div>
@@ -240,7 +244,7 @@ export function Intro() {
 
       <footer className={styles.footer}>
         <p className={styles.srOnly} role="status">
-          {fillTemplate(uk.intro.slideStatus, { current: index + 1, total: SLIDE_COUNT })}
+          {fillTemplate(t.intro.slideStatus, { current: index + 1, total: SLIDE_COUNT })}
         </p>
         <div className={styles.dots} aria-hidden="true">
           {Array.from({ length: SLIDE_COUNT }, (_, i) => (
@@ -250,15 +254,15 @@ export function Intro() {
         <div className={styles.buttons}>
           {last ? (
             <button type="button" className={styles.primary} onClick={() => void finish()}>
-              {uk.intro.start}
+              {t.intro.start}
             </button>
           ) : (
             <>
               <button type="button" className={styles.skip} onClick={() => void finish()}>
-                {uk.intro.skip}
+                {t.intro.skip}
               </button>
               <button type="button" className={styles.primary} onClick={() => go(1)}>
-                {uk.intro.next}
+                {t.intro.next}
               </button>
             </>
           )}

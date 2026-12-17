@@ -1,10 +1,11 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { rememberRegistration } from '../lib/updates';
 import { Toast } from './Toast';
 import styles from './Toast.module.css';
 
 export function UpdateToast() {
+  const t = useT();
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
@@ -16,9 +17,9 @@ export function UpdateToast() {
   return (
     <div className={styles.stack}>
       <Toast
-        message={uk.update.available}
-        action={{ label: uk.update.refresh, onClick: () => void updateServiceWorker(true) }}
-        closeLabel={uk.update.close}
+        message={t.update.available}
+        action={{ label: t.update.refresh, onClick: () => void updateServiceWorker(true) }}
+        closeLabel={t.update.close}
         onClose={() => setNeedRefresh(false)}
       />
     </div>

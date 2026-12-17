@@ -4,7 +4,7 @@ import { firstResult, getDetector, type Detector } from '../barcode/scan/detecto
 import { signalScanned } from '../barcode/scan/feedback';
 import { readPhoto } from '../barcode/scan/photo';
 import { CloseIcon, TorchIcon } from '../components/icons';
-import { uk } from '../i18n/uk';
+import { useT } from '../i18n';
 import { navigate } from '../router';
 import { clearFormSnapshot, setScanDraft } from '../state/scanDraft';
 import styles from './Scanner.module.css';
@@ -40,6 +40,7 @@ function isPermissionError(error: unknown): boolean {
 }
 
 export function Scanner() {
+  const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const detectorRef = useRef<Detector | null>(null);
@@ -210,7 +211,7 @@ export function Scanner() {
         <button
           type="button"
           className={styles.round}
-          aria-label={uk.scanner.close}
+          aria-label={t.scanner.close}
           onClick={() => navigate('/add', { replace: true })}
         >
           <CloseIcon />
@@ -219,7 +220,7 @@ export function Scanner() {
           <button
             type="button"
             className={torchOn ? styles.roundOn : styles.round}
-            aria-label={uk.scanner.torch}
+            aria-label={t.scanner.torch}
             aria-pressed={torchOn}
             onClick={() => void toggleTorch()}
           >
@@ -232,19 +233,19 @@ export function Scanner() {
         <section className={styles.panel} role="alert">
           {phase === 'denied' ? (
             <>
-              <h1 className={styles.panelTitle}>{uk.scanner.deniedTitle}</h1>
-              <p>{uk.scanner.deniedText}</p>
-              <h2 className={styles.platform}>{uk.scanner.androidTitle}</h2>
-              <p>{uk.scanner.androidBrowser}</p>
-              <p>{uk.scanner.androidApp}</p>
-              <h2 className={styles.platform}>{uk.scanner.iosTitle}</h2>
-              <p>{uk.scanner.iosBrowser}</p>
-              <p>{uk.scanner.iosApp}</p>
+              <h1 className={styles.panelTitle}>{t.scanner.deniedTitle}</h1>
+              <p>{t.scanner.deniedText}</p>
+              <h2 className={styles.platform}>{t.scanner.androidTitle}</h2>
+              <p>{t.scanner.androidBrowser}</p>
+              <p>{t.scanner.androidApp}</p>
+              <h2 className={styles.platform}>{t.scanner.iosTitle}</h2>
+              <p>{t.scanner.iosBrowser}</p>
+              <p>{t.scanner.iosApp}</p>
             </>
           ) : (
             <>
-              <h1 className={styles.panelTitle}>{uk.scanner.errorTitle}</h1>
-              <p>{phase === 'detectorFailed' ? uk.scanner.detectorFailed : uk.scanner.errorText}</p>
+              <h1 className={styles.panelTitle}>{t.scanner.errorTitle}</h1>
+              <p>{phase === 'detectorFailed' ? t.scanner.detectorFailed : t.scanner.errorText}</p>
             </>
           )}
           <div className={styles.actions}>
@@ -256,28 +257,26 @@ export function Scanner() {
                 photoInputRef.current?.click();
               }}
             >
-              {uk.scanner.pickPhoto}
+              {t.scanner.pickPhoto}
             </button>
             <button
               type="button"
               className={styles.secondary}
               onClick={() => navigate('/add', { replace: true })}
             >
-              {uk.scanner.manual}
+              {t.scanner.manual}
             </button>
           </div>
         </section>
       ) : (
         <footer className={styles.bottom}>
-          <p className={styles.hint}>
-            {phase === 'starting' ? uk.scanner.starting : uk.scanner.aim}
-          </p>
+          <p className={styles.hint}>{phase === 'starting' ? t.scanner.starting : t.scanner.aim}</p>
           <button
             type="button"
             className={styles.secondary}
             onClick={() => navigate('/add', { replace: true })}
           >
-            {uk.scanner.manual}
+            {t.scanner.manual}
           </button>
         </footer>
       )}
