@@ -13,6 +13,7 @@ import {
   verifyPin,
 } from '../state/pin';
 import { useSettings } from '../state/store';
+import { Segmented } from './Segmented';
 import { Section } from './SettingsSection';
 import styles from './Settings.module.css';
 
@@ -28,9 +29,9 @@ type Step =
 export function PinSection() {
   const t = useT();
   const autoLockOptions = [
-    { seconds: 0, label: t.pin.autoLockNow },
-    { seconds: 60, label: t.pin.autoLockMinute },
-    { seconds: 300, label: t.pin.autoLockFiveMinutes },
+    { value: 0, label: t.pin.autoLockNow },
+    { value: 60, label: t.pin.autoLockMinute },
+    { value: 300, label: t.pin.autoLockFiveMinutes },
   ];
   const { pinLock } = useSettings();
   const [step, setStep] = useState<Step | null>(null);
@@ -177,22 +178,12 @@ export function PinSection() {
           <p id="settings-autolock" className={`${styles.hint} ${styles.spaced}`}>
             {t.pin.autoLock}
           </p>
-          <div className={styles.segmented} role="radiogroup" aria-labelledby="settings-autolock">
-            {autoLockOptions.map((option) => (
-              <button
-                key={option.seconds}
-                type="button"
-                role="radio"
-                aria-checked={pinLock.autoLockSeconds === option.seconds}
-                className={
-                  pinLock.autoLockSeconds === option.seconds ? styles.segmentOn : styles.segment
-                }
-                onClick={() => void setAutoLockSeconds(option.seconds)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            labelledBy="settings-autolock"
+            options={autoLockOptions}
+            value={pinLock.autoLockSeconds}
+            onChange={(seconds) => void setAutoLockSeconds(seconds)}
+          />
           <p className={styles.hint}>{encrypted ? t.pin.explainEncrypt : t.pin.explainLock}</p>
           <p className={styles.hint}>{t.pin.weakNote}</p>
         </>

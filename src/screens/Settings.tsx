@@ -25,6 +25,7 @@ import { AboutSection } from './AboutSection';
 import { AppSection } from './AppSection';
 import { DeleteAllSection } from './DeleteAllSection';
 import { PinSection } from './PinSection';
+import { Segmented } from './Segmented';
 import { Section } from './SettingsSection';
 import { StorageSection } from './StorageSection';
 import styles from './Settings.module.css';
@@ -39,20 +40,12 @@ function LanguageSection() {
   ];
   return (
     <Section id="settings-language" title={t.settings.language}>
-      <div className={styles.segmented} role="radiogroup" aria-labelledby="settings-language">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={language === option.value}
-            className={language === option.value ? styles.segmentOn : styles.segment}
-            onClick={() => void updateSettings({ language: option.value })}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        labelledBy="settings-language"
+        options={options}
+        value={language}
+        onChange={(value) => void updateSettings({ language: value })}
+      />
     </Section>
   );
 }
@@ -67,20 +60,12 @@ function ThemeSection() {
   ];
   return (
     <Section id="settings-theme" title={t.settings.theme}>
-      <div className={styles.segmented} role="radiogroup" aria-labelledby="settings-theme">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={theme === option.value}
-            className={theme === option.value ? styles.segmentOn : styles.segment}
-            onClick={() => void updateSettings({ theme: option.value })}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        labelledBy="settings-theme"
+        options={options}
+        value={theme}
+        onChange={(value) => void updateSettings({ theme: value })}
+      />
     </Section>
   );
 }

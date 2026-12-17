@@ -20,7 +20,7 @@ Wallets fill up with plastic, and wallet apps want an account, show ads and keep
 - All common barcode formats: EAN-13/8, UPC, Code 128/39/93, Codabar, ITF, QR code, PDF417, Aztec and DataMatrix, or just a number with no code.
 - Home screen with favorites as tiles and a list of all cards. Search works by name or number, in Latin or Cyrillic letters. Reorder cards by dragging or with up and down buttons.
 - Two card views: a compact one, and a **checkout mode** with a black code on white, full screen, with the screen kept awake.
-- A colour for every card and an optional cover photo with cropping.
+- A color for every card and an optional cover photo with cropping.
 - Backup to a file and restore from it, encrypted if you use encryption.
 - Share a card with a link or a QR code. The card travels inside the link, with no server. You can share the app itself the same way.
 - An optional PIN: a simple lock with auto-lock, or full encryption of your cards (AES-GCM, with the key kept only in memory).
