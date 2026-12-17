@@ -1,0 +1,57 @@
+.stack {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(16px + var(--safe-bottom));
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 448px;
+  min-height: var(--tap);
+  padding: 4px 4px 4px 16px;
+  border-radius: 12px;
+  background: #26262b;
+  color: #f2f2f5;
+  font-size: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  animation: toast-in 200ms ease-out;
+}
+
+.message {
+  flex: 1;
+}
+
+.action {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 12px;
+  font-weight: 600;
+  color: #ff8a5c;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  color: #c4c4cc;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
